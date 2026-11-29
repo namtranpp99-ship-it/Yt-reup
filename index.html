@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>YouTube ReUp Pro — Săn Key & AI Cắt Highlight 9:16</title>
+  <meta name="description" content="Ứng dụng YouTube ReUp Pro: Săn kênh nhỏ viral, AI tạo từ khóa, Cắt Highlight 9:16 tự động cho TikTok Beta, Shorts & Reels.">
+  <meta name="theme-color" content="#0f0f0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff0000'><path d='M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'/></svg>">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            yt: {
+              bg: '#0f0f0f',
+              card: '#181818',
+              surface: '#272727',
+              hover: '#333333',
+              border: '#303030',
+              red: '#ff0000',
+              redHover: '#cc0000',
+              text: '#f1f1f1',
+              muted: '#aaaaaa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f0f0f; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed top-16 right-3 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-yt-bg/95 backdrop-blur-md border-b border-yt-border px-3 md:px-5 py-2.5 flex items-center justify-between gap-2.5">
+    <!-- Brand Logo -->
+    <div onclick="app.switchTab('home')" class="flex items-center gap-2 cursor-pointer shrink-0 select-none">
+      <div class="w-8 h-8 rounded-lg bg-yt-red flex items-center justify-center shadow-lg shadow-red-600/20">
+        <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </div>
+      <div class="hidden sm:flex flex-col leading-none">
+        <span class="font-extrabold text-sm tracking-tight text-white">YouTube ReUp</span>
+        <span class="text-[10px] font-black text-yt-red tracking-widest uppercase">PRO • 9:16 AI</span>
+      </div>
+    </div>
+
+    <!-- Quick Search Bar -->
+    <form onsubmit="app.handleSearch(event)" class="flex-1 max-w-xl flex items-center">
+      <div class="relative flex-1">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Tìm ngách, từ khóa YouTube..."
+          class="w-full bg-yt-card border border-yt-border focus:border-yt-red rounded-l-full pl-4 pr-8 py-2 text-sm text-white placeholder-yt-muted focus:outline-none transition"
+        />
+        <button type="button" onclick="document.getElementById('searchInput').value='';" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-yt-muted hover:text-white text-xs p-1">✕</button>
+      </div>
+      <button type="submit" class="bg-yt-surface hover:bg-yt-hover border border-l-0 border-yt-border px-4 py-2 rounded-r-full text-white transition flex items-center justify-center">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+    </form>
+
+    <!-- API Status Button -->
+    <button onclick="app.switchTab('settings')" class="flex items-center gap-1.5 bg-yt-card hover:bg-yt-surface border border-yt-border px-3 py-2 rounded-full text-xs font-semibold transition shrink-0">
+      <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+      <span id="headerApiDot" class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+      <span id="headerApiText" class="hidden md:inline text-yt-muted">API</span>
+    </button>
+  </header>
+
+  <!-- ==================== MAIN LAYOUT (SIDEBAR + CONTENT) ==================== -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- Desktop Sidebar (5 items) -->
+    <aside class="hidden md:flex flex-col w-60 bg-yt-bg border-r border-yt-border p-3 gap-1.5 shrink-0">
+      <button onclick="app.switchTab('home')" id="desk-nav-home" class="desk-nav flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Trang chủ</span>
+      </button>
+      <button onclick="app.switchTab('ai')" id="desk-nav-ai" class="desk-nav flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-5 h-5 fill-current text-purple-400" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 3 6.5 9.5 0 12l6.5 2.5L9 21l2.5-6.5L18 12l-6.5-2.5z"/></svg>
+        <span class="flex-1 text-left">AI Săn Key</span>
+      </button>
+      <button onclick="app.switchTab('highlight')" id="desk-nav-highlight" class="desk-nav flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-5 h-5 text-yt-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+        <span class="flex-1 text-left">Cắt Highlight</span>
+        <span class="bg-yt-red text-white text-[10px] px-1.5 py-0.5 rounded font-black">9:16</span>
+      </button>
+      <button onclick="app.switchTab('vault')" id="desk-nav-vault" class="desk-nav flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+        <svg class="w-5 h-5 fill-current text-amber-400" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        <span class="flex-1 text-left">Kho Vault</span>
+        <span id="deskVaultCount" class="bg-yt-surface text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+      </button>
+      <button onclick="app.switchTab('settings')" id="desk-nav-settings" class="desk-nav flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition mt-auto">
+        <svg class="w-5 h-5 text-yt-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+        <span>Cài đặt API</span>
+      </button>
+    </aside>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto p-3 md:p-6">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: TRANG CHỦ (YOUTUBE MOBILE FEED)                              -->
+      <!-- =================================================================== -->
+      <section id="tab-home" class="tab-panel space-y-4">
+        <!-- Quick Niche Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+          <button onclick="app.setNiche('Police Bodycam', this)" class="niche-chip bg-white text-black font-bold text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">🚓 Bodycam</button>
+          <button onclick="app.setNiche('Helping Homeless', this)" class="niche-chip bg-yt-surface text-yt-text hover:bg-yt-hover font-medium text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">🤝 Vô gia cư</button>
+          <button onclick="app.setNiche('Solo Bushcraft Survival', this)" class="niche-chip bg-yt-surface text-yt-text hover:bg-yt-hover font-medium text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">🏕️ Sinh tồn</button>
+          <button onclick="app.setNiche('Dashcam Crash Karma', this)" class="niche-chip bg-yt-surface text-yt-text hover:bg-yt-hover font-medium text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">🚗 Dashcam</button>
+          <button onclick="app.setNiche('True Crime Documentary', this)" class="niche-chip bg-yt-surface text-yt-text hover:bg-yt-hover font-medium text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">🔎 True Crime</button>
+          <button onclick="app.setNiche('Deep Sea Mystery', this)" class="niche-chip bg-yt-surface text-yt-text hover:bg-yt-hover font-medium text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition">🌊 Đại dương</button>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="bg-yt-card border border-yt-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterRegion" onchange="app.triggerSearch()" class="bg-yt-surface border border-yt-border rounded-lg px-2.5 py-1.5 text-white">
+              <option value="US">🇺🇸 Hoa Kỳ (US)</option>
+              <option value="VN">🇻🇳 Việt Nam (VN)</option>
+              <option value="GB">🇬🇧 Anh (GB)</option>
+              <option value="CA">🇨🇦 Canada (CA)</option>
+              <option value="AU">🇦🇺 Úc (AU)</option>
+              <option value="">🌐 Toàn cầu</option>
+            </select>
+            <select id="filterDuration" onchange="app.triggerSearch()" class="bg-yt-surface border border-yt-border rounded-lg px-2.5 py-1.5 text-white">
+              <option value="any">⏱️ Mọi thời lượng</option>
+              <option value="short">&lt; 4 phút</option>
+              <option value="medium">4 – 20 phút</option>
+              <option value="long">&gt; 20 phút</option>
+            </select>
+            <select id="filterSort" onchange="app.triggerSearch()" class="bg-yt-surface border border-yt-border rounded-lg px-2.5 py-1.5 text-white">
+              <option value="relevance">🔥 Liên quan</option>
+              <option value="viewCount">👁️ Lượt xem cao</option>
+              <option value="date">🆕 Mới nhất</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-yt-muted">Viral tối thiểu:</span>
+            <input id="filterMinViral" type="number" value="0" min="0" step="0.5" onchange="app.renderVideoGrid()" class="w-14 bg-yt-surface border border-yt-border rounded-lg px-2 py-1 text-center font-bold text-emerald-400">
+            <span class="text-yt-muted">x</span>
+          </div>
+        </div>
+
+        <!-- Offline Demo Banner -->
+        <div id="demoBanner" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-amber-200">⚠️ Đang hiển thị <strong>Video Mẫu Offline</strong> do chưa có YouTube Data API v3 Key.</span>
+          <button onclick="app.switchTab('settings')" class="bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-lg">Nhập API Key</button>
+        </div>
+
+        <!-- Video Grid -->
+        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <!-- Load More -->
+        <div id="loadMoreWrap" class="hidden flex justify-center pt-2">
+          <button onclick="app.loadMoreVideos()" class="bg-yt-surface hover:bg-yt-hover border border-yt-border px-6 py-2.5 rounded-full text-sm font-semibold transition">Tải thêm video (tối đa 50/lần)</button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: AI SĂN KEY                                                   -->
+      <!-- =================================================================== -->
+      <section id="tab-ai" class="tab-panel hidden max-w-4xl mx-auto space-y-5">
+        <div class="bg-gradient-to-br from-purple-950/50 via-yt-card to-yt-card border border-purple-500/30 rounded-2xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg md:text-xl font-extrabold text-white">✨ AI Săn Key Kênh Nhỏ Viral (&lt;10K Sub)</h2>
+              <p class="text-xs text-yt-muted mt-1">Tạo bộ khuôn từ khóa tiếng Anh chuyên săn video bùng nổ view ở các kênh nhỏ, bấm từng tag để tìm thẳng trên YouTube.</p>
+            </div>
+            <span id="aiKeyModelTag" class="bg-purple-900/60 text-purple-200 border border-purple-500/40 text-[10px] px-2.5 py-1 rounded-full font-mono shrink-0">Anti-503 Ready</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="app.quickAiTopic('Giúp đỡ người vô gia cư ở Mỹ')" class="bg-yt-surface hover:bg-yt-hover text-xs px-2.5 py-1.5 rounded-lg">🤝 Vô gia cư Mỹ</button>
+            <button onclick="app.quickAiTopic('Bodycam cảnh sát rượt đuổi kịch tính')" class="bg-yt-surface hover:bg-yt-hover text-xs px-2.5 py-1.5 rounded-lg">🚓 Bodycam rượt đuổi</button>
+            <button onclick="app.quickAiTopic('Sinh tồn một mình trong rừng tuyết')" class="bg-yt-surface hover:bg-yt-hover text-xs px-2.5 py-1.5 rounded-lg">🏕️ Sinh tồn rừng tuyết</button>
+            <button onclick="app.quickAiTopic('Chuyện kỳ bí ngoài đại dương sâu')" class="bg-yt-surface hover:bg-yt-hover text-xs px-2.5 py-1.5 rounded-lg">🌊 Bí ẩn đại dương</button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="aiTopicInput" type="text" placeholder="Nhập chủ đề tiếng Việt (VD: Giải cứu động vật hoang dã)..." onkeydown="if(event.key==='Enter') app.generateViralKeys()" class="flex-1 bg-yt-bg border border-yt-border focus:border-purple-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none">
+            <button id="btnGenKeys" onclick="app.generateViralKeys()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-5 py-3 rounded-xl text-sm transition shrink-0">⚡ Tạo Từ Khóa AI</button>
+          </div>
+        </div>
+
+        <div id="aiKeyResults" class="space-y-3"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: CẮT HIGHLIGHT 9:16 (SHORT VIDEO HIGHLIGHT MAKER)             -->
+      <!-- =================================================================== -->
+      <section id="tab-highlight" class="tab-panel hidden max-w-6xl mx-auto space-y-6">
+
+        <!-- PHẦN A: NHẬP NGUỒN & CẤU HÌNH CẮT HIGHLIGHT -->
+        <div class="bg-yt-card border border-yt-border rounded-2xl p-4 md:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg md:text-xl font-extrabold text-white flex items-center gap-2">
+                <span>✂️ AI Cắt Highlight 9:16</span>
+                <span class="bg-yt-red text-white text-[10px] px-2 py-0.5 rounded font-black uppercase">Short Video Maker</span>
+              </h2>
+              <p class="text-xs text-yt-muted mt-0.5">Biến video dài thành loạt clip dọc 9:16 có nền mờ, hộp tiêu đề trắng &amp; phụ đề động chuẩn TikTok Beta / Shorts / Reels.</p>
+            </div>
+            <span id="hlModelBadge" class="bg-yt-surface border border-yt-border text-[11px] px-2.5 py-1 rounded-full font-mono text-emerald-400">Anti-503 Engine</span>
+          </div>
+
+          <!-- 3 Nguồn đầu vào -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <!-- Nguồn 1: Link YouTube -->
+            <div class="bg-yt-bg border border-yt-border rounded-xl p-3 space-y-2">
+              <label class="text-xs font-bold text-yt-text flex items-center justify-between">
+                <span>1️⃣ Link YouTube / Từ ReUp Studio</span>
+                <button onclick="app.fetchYoutubeForHighlight()" class="text-[11px] bg-yt-red hover:bg-yt-redHover text-white px-2 py-0.5 rounded font-bold">Lấy thông tin</button>
+              </label>
+              <input id="hlYtUrl" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-yt-card border border-yt-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-yt-red">
+              <div id="hlYtMeta" class="text-[11px] text-yt-muted truncate">Chưa nạp link YouTube</div>
+            </div>
+
+            <!-- Nguồn 2: Tệp Video Cục Bộ -->
+            <div class="bg-yt-bg border border-yt-border rounded-xl p-3 space-y-2">
+              <label class="text-xs font-bold text-yt-text block">2️⃣ Video từ máy (Xem trước &amp; Xuất 9:16)</label>
+              <input id="hlLocalVideoInput" type="file" accept="video/*" onchange="app.handleLocalVideoUpload(event)" class="w-full text-xs text-yt-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-yt-surface file:text-white hover:file:bg-yt-hover cursor-pointer">
+              <div id="hlLocalVideoMeta" class="text-[11px] text-yt-muted truncate">Hỗ trợ MP4, MOV, WebM trực tiếp trên trình duyệt</div>
+            </div>
+
+            <!-- Cấu hình nền tảng & màu phụ đề -->
+            <div class="bg-yt-bg border border-yt-border rounded-xl p-3 space-y-2">
+              <label class="text-xs font-bold text-yt-text block">⚙️ Cấu hình xuất Short</label>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="hlPlatform" class="bg-yt-card border border-yt-border rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="TikTok Beta (35-65s)">TikTok Beta (35-65s)</option>
+                  <option value="YouTube Shorts (25-58s)">YT Shorts (25-58s)</option>
+                  <option value="Facebook Reels (30-60s)">FB Reels (30-60s)</option>
+                </select>
+                <select id="hlClipCount" class="bg-yt-card border border-yt-border rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="3">3 clip</option>
+                  <option value="4">4 clip</option>
+                  <option value="5" selected>5 clip</option>
+                  <option value="6">6 clip</option>
+                  <option value="8">8 clip</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-yt-muted">Màu nhấn phụ đề:</span>
+                <div class="flex items-center gap-1.5" id="hlColorPicker">
+                  <button type="button" onclick="app.setHighlightColor('#FFD700', this)" class="hl-color-btn w-5 h-5 rounded-full bg-[#FFD700] ring-2 ring-white" title="Vàng"></button>
+                  <button type="button" onclick="app.setHighlightColor('#00FF88', this)" class="hl-color-btn w-5 h-5 rounded-full bg-[#00FF88]" title="Xanh neon"></button>
+                  <button type="button" onclick="app.setHighlightColor('#FF6B00', this)" class="hl-color-btn w-5 h-5 rounded-full bg-[#FF6B00]" title="Cam"></button>
+                  <button type="button" onclick="app.setHighlightColor('#38BDF8', this)" class="hl-color-btn w-5 h-5 rounded-full bg-[#38BDF8]" title="Xanh dương"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nguồn 3: Transcript / Phụ đề / Mô tả -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-yt-text">3️⃣ Nội dung Transcript / Phụ đề (SRT, VTT hoặc văn bản / mô tả video):</label>
+              <button onclick="app.fillSampleTranscript()" class="text-[11px] text-purple-400 hover:underline">Dùng kịch bản mẫu để test</button>
+            </div>
+            <textarea id="hlTranscript" rows="4" placeholder="Dán phụ đề SRT, VTT, Chapters hoặc nội dung video vào đây để AI chọn chính xác mốc thời gian có hook 3s đầu và cao trào..." class="w-full bg-yt-bg border border-yt-border focus:border-yt-red rounded-xl p-3 text-xs text-white focus:outline-none"></textarea>
+          </div>
+
+          <button id="btnRunHighlightAI" onclick="app.runHighlightAI()" class="w-full bg-gradient-to-r from-red-600 to-purple-600 hover:from-red-500 hover:to-purple-500 text-white font-extrabold py-3 rounded-xl text-sm transition shadow-lg">
+            ⚡ AI Lọc Đoạn Highlight Viral
+          </button>
+        </div>
+
+        <!-- PHẦN B: DANH SÁCH THẺ HIGHLIGHT BLUEPRINT -->
+        <div id="hlBlueprintsSection" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">🎯 Danh sách Đoạn Highlight Đã Lọc</h3>
+            <button onclick="app.saveHighlightProjectToVault()" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg">★ Lưu dự án vào Vault</button>
+          </div>
+          <div id="hlCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- PHẦN C: LIVE 9:16 PREVIEW CANVAS & XUẤT TOOL TỰ ĐỘNG HÓA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          
+          <!-- Cột Trái: Live 9:16 Preview Canvas -->
+          <div class="lg:col-span-5 bg-yt-card border border-yt-border rounded-2xl p-4 space-y-3 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">📱 Xem trước khung dọc 9:16</h3>
+              <label class="flex items-center gap-1.5 text-[11px] text-yt-muted cursor-pointer select-none">
+                <input id="hlSafeZoneToggle" type="checkbox" checked onchange="app.drawPreviewFrame()" class="accent-yt-red">
+                <span>Vùng an toàn</span>
+              </label>
+            </div>
+
+            <!-- Canvas Container (Aspect 9:16) -->
+            <div class="relative w-full max-w-[300px] aspect-[9/16] bg-black rounded-2xl overflow-hidden border border-yt-border shadow-2xl">
+              <canvas id="hlPreviewCanvas" width="1080" height="1920" class="w-full h-full object-contain block"></canvas>
+              <video id="hlHiddenVideo" class="hidden" playsinline muted crossorigin="anonymous"></video>
+            </div>
+
+            <!-- Quick Canvas Controls -->
+            <div class="w-full space-y-2.5 pt-1">
+              <div class="flex gap-2">
+                <button onclick="app.toggleCanvasFitMode()" id="btnCanvasFitMode" class="flex-1 bg-yt-surface hover:bg-yt-hover border border-yt-border text-xs font-semibold py-2 rounded-lg">🖼️ Chế độ: 16:9 + Nền mờ</button>
+                <button onclick="app.togglePreviewPlayback()" id="btnPlayPreview" class="flex-1 bg-yt-surface hover:bg-yt-hover border border-yt-border text-xs font-bold py-2 rounded-lg text-emerald-400">▶ Phát xem thử</button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 items-center">
+                <input id="hlBannerEditInput" type="text" oninput="app.updateActiveBannerText(this.value)" placeholder="Sửa tiêu đề hộp trắng..." class="col-span-2 bg-yt-bg border border-yt-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] text-yt-muted">Cỡ:</span>
+                  <input id="hlBannerFontSize" type="range" min="36" max="76" value="54" oninput="app.drawPreviewFrame()" class="w-full accent-yt-red">
+                </div>
+              </div>
+
+              <!-- Export WebM Button & Progress -->
+              <button id="btnExportWebm" onclick="app.exportHighlightWebM()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition">
+                🎬 Xuất &amp; Tải Clip 9:16 (.webm)
+              </button>
+              <div id="hlExportProgressWrap" class="hidden space-y-1">
+                <div class="w-full bg-yt-bg rounded-full h-2 overflow-hidden">
+                  <div id="hlExportProgressBar" class="bg-emerald-500 h-2 transition-all" style="width: 0%"></div>
+                </div>
+                <p id="hlExportProgressText" class="text-[11px] text-center text-emerald-300 font-mono">Đang render 0%...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Quy trình CapCut Mobile & Tool Python+FFmpeg PC -->
+          <div class="lg:col-span-7 bg-yt-card border border-yt-border rounded-2xl p-4 space-y-4 flex flex-col">
+            <div class="flex border-b border-yt-border gap-2 text-xs font-bold">
+              <button onclick="app.switchExportSubTab('capcut')" id="subtab-btn-capcut" class="px-3 py-2 text-yt-red border-b-2 border-yt-red">📱 Dựng nhanh trên CapCut Mobile</button>
+              <button onclick="app.switchExportSubTab('python')" id="subtab-btn-python" class="px-3 py-2 text-yt-muted hover:text-white">💻 Tool Tự Động Hóa PC (Python + FFmpeg)</button>
+            </div>
+
+            <!-- Sub-tab 1: CapCut Mobile -->
+            <div id="subtab-capcut" class="space-y-3 text-xs text-yt-text flex-1">
+              <p class="text-yt-muted">Áp dụng công thức chuẩn để dựng 1 clip short 9:16 giữ chân người xem trên điện thoại trong 2 phút:</p>
+              <ol class="space-y-2.5 list-decimal pl-4">
+                <li><strong>Tỷ lệ khung hình:</strong> Mở CapCut → <em>Tỷ lệ</em> → chọn <strong>9:16</strong>.</li>
+                <li><strong>Tạo nền mờ (Blurred Canvas):</strong> Chọn mục <em>Bảng vẽ (Canvas)</em> → <em>Mờ (Blur)</em> → chọn mức mờ thứ 2 hoặc 3 để lấp đầy khoảng trống trên dưới.</li>
+                <li><strong>Cắt đúng mốc Highlight:</strong> Dùng mốc <code>[Start - End]</code> từ thẻ AI bên trên, cắt bỏ đoạn thừa đầu/cuối để câu Hook rơi ngay vào 3 giây đầu.</li>
+                <li><strong>Hộp tiêu đề trắng phía trên:</strong> Vào <em>Văn bản → Thêm chữ</em> → dán tiêu đề 4-8 từ → chọn <em>Phong cách → Bảng nền trắng bo góc, chữ màu đen đậm</em> → đặt ở vùng trên (cách đỉnh 15%).</li>
+                <li><strong>Phụ đề động nổi bật từng từ:</strong> Vào <em>Phụ đề tự động</em> → chọn mẫu chữ <strong>In hoa đậm, viền đen dày, đổi màu từ đang đọc</strong> (Vàng/Xanh neon) → đặt ở vùng an toàn phía dưới (tránh 20% đáy màn hình).</li>
+              </ol>
+              <div class="bg-yt-bg border border-yt-border rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-amber-400">📋 Thông số clip đang chọn:</span>
+                  <button onclick="app.copyActiveCapCutGuide()" class="bg-yt-surface hover:bg-yt-hover px-2.5 py-1 rounded text-[11px] font-bold">Copy nhanh</button>
+                </div>
+                <pre id="capcutQuickSpec" class="text-[11px] text-yt-muted whitespace-pre-wrap font-mono">Hãy chạy AI lọc highlight hoặc chọn một thẻ clip để xem thông số copy nhanh.</pre>
+              </div>
+            </div>
+
+            <!-- Sub-tab 2: Python + FFmpeg Đa Luồng -->
+            <div id="subtab-python" class="hidden space-y-3 text-xs flex-1 flex flex-col">
+              <div class="bg-yt-bg border border-yt-border rounded-xl p-3 space-y-1.5 font-mono text-[11px]">
+                <div class="text-emerald-400 font-bold"># 1. Cài thư viện &amp; kiểm tra FFmpeg trên PC:</div>
+                <div class="text-yt-text select-all">pip install faster-whisper google-genai</div>
+                <div class="text-yt-text select-all">ffmpeg -version</div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-white">Mã nguồn <code>auto_short_maker.py</code> (Đa luồng cả thư mục):</span>
+                <div class="flex gap-2">
+                  <button onclick="app.copyPythonScript()" class="bg-yt-surface hover:bg-yt-hover border border-yt-border px-3 py-1.5 rounded-lg font-bold">📋 Copy Code</button>
+                  <button onclick="app.downloadPythonScript()" class="bg-yt-red hover:bg-yt-redHover text-white px-3 py-1.5 rounded-lg font-bold">⬇️ Tải auto_short_maker.py</button>
+                </div>
+              </div>
+              <pre id="pythonCodePreview" class="bg-yt-bg border border-yt-border rounded-xl p-3 text-[11px] font-mono text-emerald-300 overflow-auto max-h-72 flex-1"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: KHO VAULT CÁ NHÂN                                            -->
+      <!-- =================================================================== -->
+      <section id="tab-vault" class="tab-panel hidden space-y-4">
+        <div class="bg-yt-card border border-yt-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">📂 Kho Vault Video &amp; Dự Án Highlight</h2>
+            <p class="text-xs text-yt-muted">Dữ liệu lưu cục bộ trên trình duyệt, xuất CSV chuẩn UTF-8 BOM mở mượt trên Excel.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="app.exportVaultCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg">⬇️ Xuất CSV</button>
+            <button onclick="app.clearVaultConfirm()" class="bg-yt-surface hover:bg-red-900/60 text-yt-muted hover:text-red-300 text-xs font-semibold px-3 py-2 rounded-lg">Xóa hết</button>
+          </div>
+        </div>
+        <div id="vaultGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: CÀI ĐẶT API & CHẨN ĐOÁN ANTI-503                             -->
+      <!-- =================================================================== -->
+      <section id="tab-settings" class="tab-panel hidden max-w-2xl mx-auto space-y-5">
+        <div class="bg-yt-card border border-yt-border rounded-2xl p-5 space-y-5">
+          <div class="border-b border-yt-border pb-3">
+            <h2 class="text-lg font-extrabold text-white">⚙️ Cấu hình API Keys &amp; Chẩn đoán trực tiếp</h2>
+            <p class="text-xs text-yt-muted mt-0.5">Bấm kiểm tra ngay sau khi dán key (không cần bấm Lưu trước). Hỗ trợ cả key chuẩn <code>AIzaSy...</code> và key mới <code>AQ....</code></p>
+          </div>
+
+          <!-- YouTube API Key -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <label class="font-bold text-white">YouTube Data API v3 Key</label>
+              <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="text-yt-red hover:underline">Lấy Key Google Cloud ↗</a>
+            </div>
+            <div class="relative">
+              <input id="inputYtKey" type="password" placeholder="Dán mã AIzaSy... vào đây" class="w-full bg-yt-bg border border-yt-border focus:border-yt-red rounded-xl pl-3.5 pr-10 py-2.5 text-xs font-mono text-white focus:outline-none">
+              <button type="button" onclick="app.toggleEye('inputYtKey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-yt-muted hover:text-white">👁️</button>
+            </div>
+            <button onclick="app.testYouTubeApi()" class="w-full bg-yt-surface hover:bg-yt-hover border border-yt-border text-xs font-bold py-2.5 rounded-xl transition">🔌 Kiểm tra kết nối (Test YT API)</button>
+            <div id="ytTestResult" class="hidden p-3 rounded-xl text-xs font-mono"></div>
+          </div>
+
+          <hr class="border-yt-border">
+
+          <!-- Gemini API Key -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <label class="font-bold text-white">Gemini API Key (Google AI Studio / Vertex)</label>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-purple-400 hover:underline">Lấy Key AI Studio ↗</a>
+            </div>
+            <div class="relative">
+              <input id="inputGeminiKey" type="password" placeholder="Dán mã AIzaSy... hoặc AQ.... vào đây" class="w-full bg-yt-bg border border-yt-border focus:border-purple-500 rounded-xl pl-3.5 pr-10 py-2.5 text-xs font-mono text-white focus:outline-none">
+              <button type="button" onclick="app.toggleEye('inputGeminiKey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-yt-muted hover:text-white">👁️</button>
+            </div>
+            <button onclick="app.testGeminiApi()" class="w-full bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold py-2.5 rounded-xl transition">⚡ Kiểm tra kết nối (Test Gemini Auth &amp; Quét Model)</button>
+            <div id="geminiTestResult" class="hidden bg-yt-bg border border-yt-border p-3 rounded-xl space-y-2 text-xs font-mono">
+              <div id="geminiTestSummary" class="font-bold"></div>
+              <div id="geminiModelBadges" class="flex flex-wrap gap-1"></div>
+              <div id="geminiTestLog" class="space-y-1 max-h-48 overflow-y-auto text-[11px]"></div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button onclick="app.saveApiSettings()" class="bg-yt-red hover:bg-yt-redHover text-white font-extrabold text-sm px-6 py-2.5 rounded-xl transition">💾 Lưu cấu hình</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (5 ITEMS) ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-yt-bg/95 backdrop-blur-md border-t border-yt-border grid grid-cols-5 py-1.5 px-1">
+    <button onclick="app.switchTab('home')" id="mob-nav-home" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold py-1">
+      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Trang chủ</span>
+    </button>
+    <button onclick="app.switchTab('ai')" id="mob-nav-ai" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold py-1">
+      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 3 6.5 9.5 0 12l6.5 2.5L9 21l2.5-6.5L18 12l-6.5-2.5z"/></svg>
+      <span>AI Săn Key</span>
+    </button>
+    <button onclick="app.switchTab('highlight')" id="mob-nav-highlight" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold py-1">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>
+      <span>Cắt 9:16</span>
+    </button>
+    <button onclick="app.switchTab('vault')" id="mob-nav-vault" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold py-1">
+      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+      <span>Kho Vault</span>
+    </button>
+    <button onclick="app.switchTab('settings')" id="mob-nav-settings" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold py-1">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: SOI KÊNH CHI TIẾT ==================== -->
+  <div id="channelModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-3">
+    <div class="bg-yt-card border border-yt-border w-full max-w-3xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col">
+      <div class="p-4 border-b border-yt-border flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img id="chModalAvatar" src="" class="w-12 h-12 rounded-full bg-yt-surface object-cover">
+          <div>
+            <h3 id="chModalName" class="font-bold text-base text-white"></h3>
+            <p id="chModalStats" class="text-xs text-yt-muted"></p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('channelModal').classList.add('hidden')" class="text-yt-muted hover:text-white text-xl p-1">✕</button>
+      </div>
+      <div id="chModalVideos" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REUP STUDIO ==================== -->
+  <div id="studioModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-2 md:p-4">
+    <div class="bg-yt-card border border-yt-border w-full max-w-4xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col">
+      <div class="p-3.5 bg-yt-bg border-b border-yt-border flex items-center justify-between gap-2">
+        <h3 id="studioTitle" class="font-bold text-sm text-white truncate">ReUp Studio</h3>
+        <button onclick="app.closeStudio()" class="text-yt-muted hover:text-white text-xl px-1">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- Anti-153 NoCookie Player -->
+        <div class="aspect-video w-full bg-black rounded-xl overflow-hidden border border-yt-border">
+          <iframe id="studioIframe" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="app.sendStudioVideoToHighlight()" class="bg-gradient-to-r from-red-600 to-purple-600 hover:from-red-500 hover:to-purple-500 text-white font-extrabold px-4 py-2 rounded-xl transition">✂️ Gửi sang Cắt Highlight 9:16</button>
+          <a id="studioOpenYt" href="#" target="_blank" class="bg-yt-surface hover:bg-yt-hover border border-yt-border px-3 py-2 rounded-xl font-semibold">Mở App YouTube ↗</a>
+          <button onclick="app.copyStudioLink()" class="bg-yt-surface hover:bg-yt-hover border border-yt-border px-3 py-2 rounded-xl font-semibold">📋 Copy Link</button>
+          <button id="studioVaultBtn" onclick="app.toggleStudioVault()" class="bg-yt-surface hover:bg-yt-hover border border-yt-border px-3 py-2 rounded-xl font-semibold">☆ Lưu vào Vault</button>
+        </div>
+
+        <!-- 65s Part Splitter -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-white">⏱️ Bộ chia Part 65s tự động (TikTok Beta)</h4>
+          <div id="studioParts" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- CapCut Checklist -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-white">📋 Checklist Lách Bản Quyền CapCut</h4>
+          <div id="studioChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT CORE ==================== -->
+  <script>
+    const DEMO_VIDEOS = [
+      { id: 'dQw4w9WgXcQ', title: 'Police Bodycam: Suspect Refuses Routine Traffic Stop & Wild Chase Follows', channelTitle: 'US Police Activity', channelId: 'UCdemo1', viewCount: 1520000, subscriberCount: 7400, publishedAt: '2026-10-15T10:00:00Z', durationSec: 730, description: 'Full bodycam footage from Ohio police department.' },
+      { id: 'L_LUpnjgPso', title: '100 Hours Alone in Freezing Snow Shelter — Solo Bushcraft Survival', channelTitle: 'Wilderness Solo', channelId: 'UCdemo2', viewCount: 2450000, subscriberCount: 9100, publishedAt: '2026-10-20T08:00:00Z', durationSec: 1680, description: 'Building a natural shelter in -15C snow without tent.' },
+      { id: '3JZ_D3ELwOQ', title: 'Helping Homeless Veteran Find a Warm Home & Surprise Makeover', channelTitle: 'Kindness Daily', channelId: 'UCdemo3', viewCount: 980000, subscriberCount: 3800, publishedAt: '2026-11-01T12:00:00Z', durationSec: 840, description: 'Emotional reunion and helping a veteran get back on his feet.' },
+      { id: 'kJQP7kiw5Fk', title: 'Deep Sea Submersible Discovers Unexplained Structure at 3800m', channelTitle: 'Ocean Mystery HQ', channelId: 'UCdemo4', viewCount: 3100000, subscriberCount: 8900, publishedAt: '2026-11-10T15:00:00Z', durationSec: 1120, description: 'Deep ocean exploration reveals bizarre sonar anomaly.' }
+    ];
+
+    const CAPCUT_CHECKLIST = [
+      'Lật gương (Mirror) + Phóng to 105–108%',
+      'Chỉnh tốc độ 1.03x–1.05x + đổi nhẹ cao độ âm',
+      'Thêm bộ lọc màu (LUT) hoặc tăng tương phản nhẹ',
+      'Cắt nhịp thừa (Jump-cut) mỗi 3–5 giây',
+      'Chèn hộp tiêu đề trắng bo góc ở trên cùng',
+      'Bật phụ đề động nổi bật từng từ ở vùng an toàn'
+    ];
+
+    class YouTubeReUpApp {
+      constructor() {
+        // Đọc tương thích nhiều tên key trong localStorage
+        this.ytApiKey = this.cleanKey(localStorage.getItem('yt_api_key') || localStorage.getItem('ytApiKey') || '');
+        this.geminiApiKey = this.cleanKey(localStorage.getItem('gemini_api_key') || localStorage.getItem('geminiApiKey') || '');
+
+        this.videos = [];
+        this.nextPageToken = '';
+        this.currentQuery = 'Police Bodycam';
+        this.vault = JSON.parse(localStorage.getItem('reup_vault_v2') || '[]');
+        this.checklists = JSON.parse(localStorage.getItem('reup_checks_v2') || '{}');
+        this.activeStudioVideo = null;
+
+        // Highlight Maker state
+        this.hlColor = '#FFD700';
+        this.hlFitMode = 'blur'; // 'blur' (16:9 + nền mờ) | 'crop' (9:16 tràn viền)
+        this.hlClips = [];
+        this.activeClipIdx = -1;
+        this.localVideoUrl = null;
+        this.isPreviewPlaying = false;
+        this.previewRaf = null;
+        this.modelCache = { key: '', time: 0, models: [] };
+
+        this.init();
+      }
+
+      init() {
+        document.getElementById('inputYtKey').value = this.ytApiKey;
+        document.getElementById('inputGeminiKey').value = this.geminiApiKey;
+        this.updateApiIndicator();
+        this.updateVaultBadge();
+        this.switchTab('home');
+        this.triggerSearch();
+        this.renderPythonCode();
+        this.drawPreviewFrame();
+      }
+
+      cleanKey(k) {
+        return (k || '').trim().replace(/^['"\[\]`\s]+|['"\[\]`\s]+$/g, '');
+      }
+
+      toast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+          error: 'bg-red-950/95 border-red-500/60 text-red-200',
+          info: 'bg-yt-card/95 border-yt-border text-white'
+        };
+        el.className = `pointer-events-auto border px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-xl transition-all ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+      }
+
+      copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => this.fallbackCopy(text));
+        } else {
+          this.fallbackCopy(text);
+        }
+        this.toast('Đã sao chép vào bộ nhớ tạm!', 'success');
+      }
+
+      fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      toggleEye(id) {
+        const el = document.getElementById(id);
+        el.type = el.type === 'password' ? 'text' : 'password';
+      }
+
+      switchTab(tab) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById(`tab-${tab}`);
+        if (panel) panel.classList.remove('hidden');
+
+        document.querySelectorAll('.desk-nav').forEach(b => b.classList.remove('bg-yt-surface', 'text-white'));
+        const dBtn = document.getElementById(`desk-nav-${tab}`);
+        if (dBtn) dBtn.classList.add('bg-yt-surface', 'text-white');
+
+        document.querySelectorAll('.mob-nav').forEach(b => b.classList.remove('text-yt-red'));
+        document.querySelectorAll('.mob-nav').forEach(b => b.classList.add('text-yt-muted'));
+        const mBtn = document.getElementById(`mob-nav-${tab}`);
+        if (mBtn) {
+          mBtn.classList.remove('text-yt-muted');
+          mBtn.classList.add('text-yt-red');
+        }
+
+        if (tab === 'vault') this.renderVault();
+        if (tab === 'highlight') this.drawPreviewFrame();
+      }
+
+      updateApiIndicator() {
+        const dot = document.getElementById('headerApiDot');
+        const txt = document.getElementById('headerApiText');
+        const banner = document.getElementById('demoBanner');
+        if (this.ytApiKey && this.geminiApiKey) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          txt.textContent = 'API 2/2';
+        } else if (this.ytApiKey || this.geminiApiKey) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+          txt.textContent = 'API 1/2';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+          txt.textContent = 'Chưa có API';
+        }
+        banner.classList.toggle('hidden', !!this.ytApiKey);
+      }
+
+      saveApiSettings() {
+        this.ytApiKey = this.cleanKey(document.getElementById('inputYtKey').value);
+        this.geminiApiKey = this.cleanKey(document.getElementById('inputGeminiKey').value);
+        localStorage.setItem('yt_api_key', this.ytApiKey);
+        localStorage.setItem('ytApiKey', this.ytApiKey);
+        localStorage.setItem('gemini_api_key', this.geminiApiKey);
+        localStorage.setItem('geminiApiKey', this.geminiApiKey);
+        this.updateApiIndicator();
+        this.toast('Đã lưu cấu hình API thành công!', 'success');
+        this.triggerSearch();
+      }
+
+      // =====================================================================
+      // ANTI-503 SMART GEMINI ENGINE
+      // =====================================================================
+      async discoverModels(apiKey) {
+        const key = this.cleanKey(apiKey);
+        if (this.modelCache.key === key && Date.now() - this.modelCache.time < 600000 && this.modelCache.models.length) {
+          return this.modelCache.models;
+        }
+        const preferredOrder = [
+          'gemini-2.5-flash-lite',
+          'gemini-2.5-flash',
+          'gemini-2.0-flash-lite',
+          'gemini-2.0-flash',
+          'gemini-1.5-flash-8b',
+          'gemini-1.5-flash',
+          'gemma-3-27b-it',
+          'gemma-3-12b-it'
+        ];
+        let found = [];
+        try {
+          let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+            headers: { 'X-goog-api-key': key }
+          });
+          if (!res.ok && key.startsWith('AIzaSy')) {
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(key)}`);
+          }
+          if (res.ok) {
+            const data = await res.json();
+            const skip = ['embedding', 'imagen', 'veo', 'tts', 'audio', 'aqa'];
+            found = (data.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && !skip.some(s => (m.name || '').toLowerCase().includes(s)))
+              .map(m => m.name.replace(/^models\//, ''));
+          }
+        } catch (e) {}
+
+        const combined = [...new Set([...preferredOrder.filter(m => !found.length || found.includes(m)), ...found, ...preferredOrder])];
+        this.modelCache = { key, time: Date.now(), models: combined };
+        return combined;
+      }
+
+      async callGeminiSmart(prompt, opts = {}) {
+        const key = this.cleanKey(opts.apiKey || document.getElementById('inputGeminiKey').value || this.geminiApiKey);
+        if (!key) throw new Error('Chưa nhập Gemini API Key!');
+
+        const models = await this.discoverModels(key);
+        const logs = [];
+        const payload = { contents: [{ parts: [{ text: prompt }] }] };
+
+        for (const model of models.slice(0, 10)) {
+          const t0 = Date.now();
+          try {
+            let res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-goog-api-key': key },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok && (res.status === 401 || res.status === 403) && key.startsWith('AIzaSy')) {
+              res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            }
+            const ms = Date.now() - t0;
+            const json = await res.json().catch(() => ({}));
+
+            if (res.ok) {
+              const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (text) {
+                const entry = { model, ok: true, code: 200, ms, msg: 'OK' };
+                logs.push(entry);
+                if (opts.onLog) opts.onLog(entry);
+                return { text, model, ms, logs };
+              }
+            }
+            const errMsg = json.error?.message || `HTTP ${res.status}`;
+            const entry = { model, ok: false, code: res.status, ms, msg: errMsg };
+            logs.push(entry);
+            if (opts.onLog) opts.onLog(entry);
+            if (res.status === 400 && errMsg.includes('API_KEY_INVALID')) throw new Error('API Key không hợp lệ!');
+          } catch (e) {
+            const ms = Date.now() - t0;
+            if (e.message.includes('không hợp lệ')) throw e;
+            const entry = { model, ok: false, code: 0, ms, msg: e.message || 'Lỗi mạng' };
+            logs.push(entry);
+            if (opts.onLog) opts.onLog(entry);
+          }
+        }
+        const last = logs[logs.length - 1];
+        throw new Error(`Tất cả model dự phòng đều bận/lỗi. Chi tiết cuối: [${last?.code || 'ERR'}] ${last?.msg || ''}`);
+      }
+
+      parseAiJson(raw) {
+        if (!raw) return null;
+        const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+        try { return JSON.parse(cleaned); } catch (e) {}
+        const s = cleaned.indexOf('{'), e = cleaned.lastIndexOf('}');
+        if (s !== -1 && e > s) {
+          try { return JSON.parse(cleaned.slice(s, e + 1)); } catch (err) {}
+        }
+        return null;
+      }
+
+      async testYouTubeApi() {
+        const key = this.cleanKey(document.getElementById('inputYtKey').value);
+        const box = document.getElementById('ytTestResult');
+        box.classList.remove('hidden');
+        if (!key) {
+          box.className = 'p-3 rounded-xl text-xs font-mono bg-red-950/60 border border-red-500/40 text-red-300';
+          box.textContent = '✗ Vui lòng dán YouTube Data API v3 Key vào ô phía trên.';
+          return;
+        }
+        box.className = 'p-3 rounded-xl text-xs font-mono bg-yt-bg border border-yt-border text-yt-muted';
+        box.textContent = '⏳ Đang kiểm tra YouTube Data API v3...';
+        try {
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=1&key=${encodeURIComponent(key)}`);
+          if (res.ok) {
+            box.className = 'p-3 rounded-xl text-xs font-mono bg-emerald-950/60 border border-emerald-500/40 text-emerald-300';
+            box.textContent = '✓ Thành công! YouTube Data API v3 hoạt động bình thường (200 OK).';
+          } else {
+            const d = await res.json().catch(() => ({}));
+            box.className = 'p-3 rounded-xl text-xs font-mono bg-red-950/60 border border-red-500/40 text-red-300';
+            box.textContent = `✗ Lỗi HTTP ${res.status}: ${d.error?.message || 'Kiểm tra lại key hoặc quota.'}`;
+          }
+        } catch (err) {
+          box.className = 'p-3 rounded-xl text-xs font-mono bg-red-950/60 border border-red-500/40 text-red-300';
+          box.textContent = `✗ Lỗi kết nối mạng: ${err.message}`;
+        }
+      }
+
+      async testGeminiApi() {
+        const key = this.cleanKey(document.getElementById('inputGeminiKey').value);
+        const wrap = document.getElementById('geminiTestResult');
+        const summary = document.getElementById('geminiTestSummary');
+        const badges = document.getElementById('geminiModelBadges');
+        const logDiv = document.getElementById('geminiTestLog');
+        wrap.classList.remove('hidden');
+        badges.innerHTML = '';
+        logDiv.innerHTML = '';
+
+        if (!key) {
+          summary.className = 'font-bold text-red-400';
+          summary.textContent = '✗ Vui lòng dán Gemini API Key vào ô phía trên.';
+          return;
+        }
+        summary.className = 'font-bold text-amber-400';
+        summary.textContent = '⏳ Đang quét danh sách model khả dụng...';
+
+        const models = await this.discoverModels(key);
+        badges.innerHTML = models.slice(0, 8).map(m => `<span class="bg-purple-950/80 border border-purple-500/30 text-purple-200 px-2 py-0.5 rounded text-[10px]">${m}</span>`).join('');
+
+        try {
+          const res = await this.callGeminiSmart('Reply with OK', {
+            apiKey: key,
+            onLog: (l) => {
+              const d = document.createElement('div');
+              d.className = l.ok ? 'text-emerald-400' : 'text-red-400';
+              d.textContent = l.ok ? `✓ ${l.model} — 200 OK (${l.ms}ms)` : `✗ ${l.model} — [${l.code}] ${l.msg}`;
+              logDiv.appendChild(d);
+            }
+          });
+          summary.className = 'font-bold text-emerald-400';
+          summary.textContent = `✓ Kết nối thành công qua [${res.model}] (${res.ms}ms)!`;
+        } catch (err) {
+          summary.className = 'font-bold text-red-400';
+          summary.textContent = `✗ ${err.message}`;
+        }
+      }
+
+      // =====================================================================
+      // YOUTUBE SEARCH, CHANNEL INSPECTOR & REUP STUDIO
+      // =====================================================================
+      handleSearch(e) {
+        e.preventDefault();
+        this.switchTab('home');
+        this.triggerSearch();
+      }
+
+      setNiche(q, btn) {
+        document.querySelectorAll('.niche-chip').forEach(b => {
+          b.classList.remove('bg-white', 'text-black', 'font-bold');
+          b.classList.add('bg-yt-surface', 'text-yt-text');
+        });
+        btn.classList.remove('bg-yt-surface', 'text-yt-text');
+        btn.classList.add('bg-white', 'text-black', 'font-bold');
+        document.getElementById('searchInput').value = q;
+        this.triggerSearch();
+      }
+
+      async triggerSearch(isMore = false) {
+        const q = document.getElementById('searchInput').value.trim() || this.currentQuery;
+        this.currentQuery = q;
+        if (!isMore) this.nextPageToken = '';
+
+        const grid = document.getElementById('videoGrid');
+        if (!isMore) grid.innerHTML = '<div class="col-span-full py-12 text-center text-yt-muted text-sm">⏳ Đang tải danh sách video...</div>';
+
+        if (!this.ytApiKey) {
+          this.videos = DEMO_VIDEOS;
+          this.renderVideoGrid();
+          document.getElementById('loadMoreWrap').classList.add('hidden');
+          return;
+        }
+
+        try {
+          const region = document.getElementById('filterRegion').value;
+          const dur = document.getElementById('filterDuration').value;
+          const sort = document.getElementById('filterSort').value;
+
+          let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(q)}&order=${sort}&key=${encodeURIComponent(this.ytApiKey)}`;
+          if (region) url += `&regionCode=${region}`;
+          if (dur !== 'any') url += `&videoDuration=${dur}`;
+          if (isMore && this.nextPageToken) url += `&pageToken=${this.nextPageToken}`;
+
+          const sRes = await fetch(url);
+          if (!sRes.ok) throw new Error(`HTTP ${sRes.status}`);
+          const sData = await sRes.json();
+          this.nextPageToken = sData.nextPageToken || '';
+
+          const ids = (sData.items || []).map(i => i.id?.videoId).filter(Boolean);
+          if (!ids.length) {
+            grid.innerHTML = '<div class="col-span-full py-12 text-center text-yt-muted">Không tìm thấy video phù hợp.</div>';
+            return;
+          }
+
+          const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${ids.join(',')}&key=${encodeURIComponent(this.ytApiKey)}`);
+          const vData = await vRes.json();
+
+          const cIds = [...new Set((vData.items || []).map(v => v.snippet.channelId))];
+          const cRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${cIds.join(',')}&key=${encodeURIComponent(this.ytApiKey)}`);
+          const cData = await cRes.json();
+          const cMap = {};
+          (cData.items || []).forEach(c => {
+            cMap[c.id] = {
+              subs: parseInt(c.statistics?.subscriberCount || 0, 10),
+              avatar: c.snippet?.thumbnails?.default?.url || ''
+            };
+          });
+
+          const list = (vData.items || []).map(v => ({
+            id: v.id,
+            title: v.snippet.title,
+            description: v.snippet.description || '',
+            channelTitle: v.snippet.channelTitle,
+            channelId: v.snippet.channelId,
+            channelAvatar: cMap[v.snippet.channelId]?.avatar || '',
+            viewCount: parseInt(v.statistics?.viewCount || 0, 10),
+            subscriberCount: cMap[v.snippet.channelId]?.subs || 1,
+            publishedAt: v.snippet.publishedAt,
+            durationSec: this.parseIsoDuration(v.contentDetails?.duration)
+          }));
+
+          this.videos = isMore ? [...this.videos, ...list] : list;
+          this.renderVideoGrid();
+          document.getElementById('loadMoreWrap').classList.toggle('hidden', !this.nextPageToken);
+        } catch (err) {
+          this.toast(`Lỗi YouTube API: ${err.message}. Chuyển sang dữ liệu mẫu.`, 'error');
+          this.videos = DEMO_VIDEOS;
+          this.renderVideoGrid();
+        }
+      }
+
+      loadMoreVideos() {
+        if (this.nextPageToken) this.triggerSearch(true);
+      }
+
+      renderVideoGrid() {
+        const minViral = parseFloat(document.getElementById('filterMinViral').value) || 0;
+        const grid = document.getElementById('videoGrid');
+        const items = this.videos.filter(v => (v.subscriberCount > 0 ? v.viewCount / v.subscriberCount : 0) >= minViral);
+
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full py-10 text-center text-yt-muted text-sm">Không có video đạt ngưỡng Viral Ratio đã lọc.</div>';
+          return;
+        }
+
+        grid.innerHTML = items.map(v => {
+          const ratio = v.subscriberCount > 0 ? (v.viewCount / v.subscriberCount).toFixed(1) : '0';
+          const smallCh = v.subscriberCount > 0 && v.subscriberCount < 10000;
+          return `
+            <article class="bg-yt-card border border-yt-border rounded-xl overflow-hidden flex flex-col hover:border-yt-hover transition">
+              <div onclick="app.openStudio('${v.id}')" class="relative aspect-video bg-black cursor-pointer overflow-hidden">
+                <img
+                  src="https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg"
+                  onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'}else if(this.dataset.f==1){this.dataset.f=2;this.src='https://i.ytimg.com/vi/${v.id}/mqdefault.jpg'}else{this.src='https://i.ytimg.com/vi/${v.id}/default.jpg'}"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <span class="absolute top-2 left-2 bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 text-[11px] font-black px-2 py-0.5 rounded-md">🔥 ${ratio}x</span>
+                ${smallCh ? '<span class="absolute top-2 right-2 bg-purple-950/90 border border-purple-500/60 text-purple-200 text-[10px] font-bold px-1.5 py-0.5 rounded-md">💎 &lt;10K</span>' : ''}
+                <span class="absolute bottom-2 right-2 bg-black/85 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">${this.fmtDur(v.durationSec)}</span>
+              </div>
+              <div class="p-3 flex gap-2.5">
+                <img
+                  onclick="app.inspectChannel('${v.channelId}', '${this.escAttr(v.channelTitle)}')"
+                  src="${v.channelAvatar || 'https://placehold.co/64x64/272727/ffffff?text=YT'}"
+                  class="w-9 h-9 rounded-full object-cover shrink-0 cursor-pointer bg-yt-surface"
+                />
+                <div class="flex-1 min-w-0">
+                  <h3 onclick="app.openStudio('${v.id}')" class="text-sm font-bold text-white line-clamp-2 leading-snug cursor-pointer">${this.escHtml(v.title)}</h3>
+                  <p onclick="app.inspectChannel('${v.channelId}', '${this.escAttr(v.channelTitle)}')" class="text-xs text-yt-muted hover:text-white cursor-pointer truncate mt-1">${this.escHtml(v.channelTitle)}</p>
+                  <p class="text-[11px] text-yt-muted mt-0.5">${this.fmtNum(v.viewCount)} views • ${this.fmtNum(v.subscriberCount)} subs</p>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async inspectChannel(channelId, name) {
+        const modal = document.getElementById('channelModal');
+        modal.classList.remove('hidden');
+        document.getElementById('chModalName').textContent = name;
+        document.getElementById('chModalStats').textContent = 'Đang tải thông số kênh...';
+        document.getElementById('chModalVideos').innerHTML = '';
+
+        if (!this.ytApiKey || channelId.startsWith('UCdemo')) {
+          document.getElementById('chModalAvatar').src = 'https://placehold.co/80x80/272727/ffffff?text=CH';
+          document.getElementById('chModalStats').textContent = '7.4K subs • 4.2M tổng views • 32 video (Demo)';
+          document.getElementById('chModalVideos').innerHTML = '<p class="text-xs text-yt-muted col-span-full">Nhập YouTube Data API v3 Key để xem danh sách video thật của kênh này.</p>';
+          return;
+        }
+
+        try {
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${channelId}&key=${encodeURIComponent(this.ytApiKey)}`);
+          const data = await res.json();
+          const ch = data.items?.[0];
+          if (!ch) return;
+          const subs = parseInt(ch.statistics.subscriberCount || 0, 10);
+          const views = parseInt(ch.statistics.viewCount || 0, 10);
+          const count = parseInt(ch.statistics.videoCount || 1, 10);
+          document.getElementById('chModalAvatar').src = ch.snippet.thumbnails?.default?.url || '';
+          document.getElementById('chModalStats').textContent = `${this.fmtNum(subs)} subs • ${this.fmtNum(views)} views • ${count} video • TB ${this.fmtNum(Math.round(views / count))} view/vid`;
+
+          const uploadsId = ch.contentDetails?.relatedPlaylists?.uploads;
+          if (uploadsId) {
+            const pRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=6&playlistId=${uploadsId}&key=${encodeURIComponent(this.ytApiKey)}`);
+            const pData = await pRes.json();
+            document.getElementById('chModalVideos').innerHTML = (pData.items || []).map(it => {
+              const vid = it.snippet.resourceId.videoId;
+              return `
+                <div onclick="document.getElementById('channelModal').classList.add('hidden'); app.openStudio('${vid}')" class="bg-yt-bg border border-yt-border rounded-xl p-2 flex gap-2.5 cursor-pointer hover:border-yt-red">
+                  <img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" class="w-28 aspect-video rounded-lg object-cover shrink-0">
+                  <p class="text-xs font-semibold text-white line-clamp-2">${this.escHtml(it.snippet.title)}</p>
+                </div>
+              `;
+            }).join('');
+          }
+        } catch (e) {
+          this.toast('Không tải được thông tin kênh.', 'error');
+        }
+      }
+
+      openStudio(videoId) {
+        const v = this.videos.find(x => x.id === videoId) || this.vault.find(x => x.id === videoId) || { id: videoId, title: `Video ${videoId}`, durationSec: 600, description: '' };
+        this.activeStudioVideo = v;
+        document.getElementById('studioModal').classList.remove('hidden');
+        document.getElementById('studioTitle').textContent = v.title;
+        document.getElementById('studioIframe').src = `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1`;
+        document.getElementById('studioOpenYt').href = `https://www.youtube.com/watch?v=${v.id}`;
+
+        // Parts 65s
+        const dur = v.durationSec || 600;
+        const count = Math.max(1, Math.ceil(dur / 65));
+        document.getElementById('studioParts').innerHTML = Array.from({ length: count }, (_, i) => {
+          const s = i * 65, e = Math.min((i + 1) * 65, dur);
+          const label = `Part ${i + 1}: ${this.fmtDur(s)} - ${this.fmtDur(e)}`;
+          return `<button onclick="app.copyText('${label}')" class="bg-yt-bg hover:bg-yt-surface border border-yt-border p-2 rounded-lg text-left text-[11px]"><div class="font-bold text-white">Part ${i + 1}</div><div class="text-yt-muted font-mono">${this.fmtDur(s)} → ${this.fmtDur(e)}</div></button>`;
+        }).join('');
+
+        // Checklist
+        const saved = this.checklists[v.id] || [];
+        document.getElementById('studioChecklist').innerHTML = CAPCUT_CHECKLIST.map((txt, idx) => `
+          <label class="flex items-center gap-2 bg-yt-bg border border-yt-border p-2 rounded-lg text-xs cursor-pointer">
+            <input type="checkbox" ${saved.includes(idx) ? 'checked' : ''} onchange="app.toggleCheck('${v.id}', ${idx})" class="accent-yt-red">
+            <span class="${saved.includes(idx) ? 'line-through text-yt-muted' : 'text-yt-text'}">${txt}</span>
+          </label>
+        `).join('');
+
+        this.updateStudioVaultBtn();
+      }
+
+      closeStudio() {
+        document.getElementById('studioModal').classList.add('hidden');
+        document.getElementById('studioIframe').src = '';
+      }
+
+      toggleCheck(vid, idx) {
+        const arr = this.checklists[vid] || [];
+        const p = arr.indexOf(idx);
+        if (p === -1) arr.push(idx); else arr.splice(p, 1);
+        this.checklists[vid] = arr;
+        localStorage.setItem('reup_checks_v2', JSON.stringify(this.checklists));
+      }
+
+      copyStudioLink() {
+        if (this.activeStudioVideo) this.copyText(`https://www.youtube.com/watch?v=${this.activeStudioVideo.id}`);
+      }
+
+      toggleStudioVault() {
+        if (!this.activeStudioVideo) return;
+        const idx = this.vault.findIndex(x => x.id === this.activeStudioVideo.id);
+        if (idx === -1) {
+          this.vault.unshift({ ...this.activeStudioVideo, type: 'video', savedAt: new Date().toISOString() });
+          this.toast('Đã lưu video vào Kho Vault!', 'success');
+        } else {
+          this.vault.splice(idx, 1);
+          this.toast('Đã xóa khỏi Kho Vault.', 'info');
+        }
+        localStorage.setItem('reup_vault_v2', JSON.stringify(this.vault));
+        this.updateVaultBadge();
+        this.updateStudioVaultBtn();
+      }
+
+      updateStudioVaultBtn() {
+        const btn = document.getElementById('studioVaultBtn');
+        const exists = this.activeStudioVideo && this.vault.some(x => x.id === this.activeStudioVideo.id);
+        btn.textContent = exists ? '★ Đã lưu Vault' : '☆ Lưu vào Vault';
+      }
+
+      sendStudioVideoToHighlight() {
+        if (!this.activeStudioVideo) return;
+        const v = this.activeStudioVideo;
+        document.getElementById('hlYtUrl').value = `https://www.youtube.com/watch?v=${v.id}`;
+        document.getElementById('hlYtMeta').textContent = `✓ ${v.title} (${this.fmtDur(v.durationSec)})`;
+        document.getElementById('hlTranscript').value = `Tiêu đề: ${v.title}\nThời lượng: ${this.fmtDur(v.durationSec)}\nMô tả:\n${v.description || '(Hãy dán thêm transcript/phụ đề nếu có để AI cắt chính xác từng giây)'}`;
+        this.closeStudio();
+        this.switchTab('highlight');
+        this.toast('Đã chuyển video sang Cắt Highlight 9:16!', 'success');
+      }
+
+      // =====================================================================
+      // AI SĂN KEY
+      // =====================================================================
+      quickAiTopic(t) {
+        document.getElementById('aiTopicInput').value = t;
+        this.generateViralKeys();
+      }
+
+      async generateViralKeys() {
+        const topic = document.getElementById('aiTopicInput').value.trim();
+        if (!topic) return this.toast('Vui lòng nhập chủ đề cần săn key!', 'error');
+
+        const btn = document.getElementById('btnGenKeys');
+        const out = document.getElementById('aiKeyResults');
+        btn.disabled = true;
+        out.innerHTML = '<div class="p-6 text-center text-yt-muted text-sm">✨ AI đang tạo bộ khuôn từ khóa tiếng Anh săn kênh nhỏ...</div>';
+
+        const prompt = `Bạn là chuyên gia săn ngách YouTube ReUp. Hãy chuyển chủ đề "${topic}" thành 8 từ khóa tìm kiếm tiếng Anh chuyên tìm video view cao ở kênh nhỏ (<10k sub). Trả về duy nhất JSON: {"queries":[{"englishQuery":"...","meaning":"...","whyViral":"..."}]}`;
+        try {
+          const res = await this.callGeminiSmart(prompt);
+          document.getElementById('aiKeyModelTag').textContent = `⚡ ${res.model}`;
+          const data = this.parseAiJson(res.text);
+          const list = data?.queries || [];
+          if (!list.length) throw new Error('AI không trả về đúng định dạng JSON.');
+          out.innerHTML = list.map((q, i) => `
+            <div class="bg-yt-card border border-yt-border rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm text-white">${i + 1}. ${this.escHtml(q.englishQuery)}</div>
+                <p class="text-xs text-yt-muted mt-0.5">${this.escHtml(q.meaning || '')} — <span class="text-emerald-400">${this.escHtml(q.whyViral || '')}</span></p>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button onclick="app.copyText('${this.escAttr(q.englishQuery)}')" class="bg-yt-surface hover:bg-yt-hover px-3 py-1.5 rounded-lg text-xs font-semibold">Copy</button>
+                <button onclick="document.getElementById('searchInput').value='${this.escAttr(q.englishQuery)}'; app.switchTab('home'); app.triggerSearch();" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🔍 Tìm ngay</button>
+              </div>
+            </div>
+          `).join('');
+        } catch (err) {
+          out.innerHTML = `<div class="bg-red-950/60 border border-red-500/40 p-4 rounded-xl text-xs text-red-300">❌ ${this.escHtml(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // =====================================================================
+      // CẮT HIGHLIGHT 9:16 (SHORT VIDEO HIGHLIGHT MAKER)
+      // =====================================================================
+      setHighlightColor(hex, btn) {
+        this.hlColor = hex;
+        document.querySelectorAll('.hl-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+        btn.classList.add('ring-2', 'ring-white');
+        this.drawPreviewFrame();
+      }
+
+      extractYtId(url) {
+        const m = (url || '').match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      async fetchYoutubeForHighlight() {
+        const url = document.getElementById('hlYtUrl').value.trim();
+        const vid = this.extractYtId(url);
+        if (!vid) return this.toast('Link YouTube không hợp lệ!', 'error');
+        if (!this.ytApiKey) return this.toast('Cần nhập YouTube Data API v3 Key để lấy thông tin link!', 'error');
+
+        try {
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${vid}&key=${encodeURIComponent(this.ytApiKey)}`);
+          const data = await res.json();
+          const item = data.items?.[0];
+          if (!item) throw new Error('Không tìm thấy video.');
+          const dur = this.parseIsoDuration(item.contentDetails?.duration);
+          document.getElementById('hlYtMeta').textContent = `✓ ${item.snippet.title} (${this.fmtDur(dur)})`;
+          document.getElementById('hlTranscript').value = `Tiêu đề: ${item.snippet.title}\nThời lượng: ${this.fmtDur(dur)}\nMô tả & Chapters:\n${item.snippet.description || ''}`;
+          this.toast('Đã nạp thông tin video YouTube!', 'success');
+        } catch (err) {
+          this.toast(`Lỗi lấy thông tin video: ${err.message}`, 'error');
+        }
+      }
+
+      handleLocalVideoUpload(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (this.localVideoUrl) URL.revokeObjectURL(this.localVideoUrl);
+        this.localVideoUrl = URL.createObjectURL(file);
+        const video = document.getElementById('hlHiddenVideo');
+        video.src = this.localVideoUrl;
+        video.onloadedmetadata = () => {
+          document.getElementById('hlLocalVideoMeta').textContent = `✓ ${file.name} (${this.fmtDur(Math.round(video.duration))})`;
+          video.currentTime = Math.min(2, video.duration / 2);
+        };
+        video.onseeked = () => this.drawPreviewFrame();
+        this.toast('Đã nạp video cục bộ lên trình xem trước 9:16!', 'success');
+      }
+
+      fillSampleTranscript() {
+        document.getElementById('hlTranscript').value = `[00:00:05] Cảnh sát chặn một chiếc xe bán tải chạy quá tốc độ lúc 2 giờ sáng trên cao tốc.
+[00:00:18] Tài xế đột ngột khóa cửa, từ chối hạ kính và tuyên bố mình là "công dân tự do" không cần bằng lái.
+[00:00:42] Sau 3 lần cảnh báo bất thành, sĩ quan gọi chi viện và dùng dụng cụ phá kính chuyên dụng.
+[00:01:05] Khoảnh khắc kính vỡ, tài xế hoảng loạn nhấn ga bỏ chạy nhưng đâm thẳng vào rào chắn mềm phía trước.
+[00:01:35] Cảnh sát khống chế thành công và phát hiện điều bất ngờ bên trong cốp xe: hàng chục biển số giả.`;
+      }
+
+      async runHighlightAI() {
+        const content = document.getElementById('hlTranscript').value.trim();
+        if (!content) return this.toast('Hãy dán link YouTube, mô tả hoặc phụ đề vào ô số 3 trước!', 'error');
+
+        const platform = document.getElementById('hlPlatform').value;
+        const count = document.getElementById('hlClipCount').value;
+        const btn = document.getElementById('btnRunHighlightAI');
+        btn.disabled = true;
+        btn.textContent = '⏳ AI đang phân tích Hook & lọc đoạn Highlight...';
+
+        const prompt = `Bạn là chuyên gia biên tập Short Video Viral cho ${platform}.
+Hãy phân tích nội dung sau và chọn đúng ${count} đoạn highlight hay nhất:
+- Mở đầu bằng câu Hook mạnh trong 3 giây đầu
+- Có câu chuyện khép kín (setup -> cao trào -> kết đắt giá)
+- Ranh giới sạch, không cắt ngang câu
+- Trả về DUY NHẤT JSON chuẩn (không markdown):
+{
+  "clips": [
+    {
+      "fileName": "Short_01_Hook_Title.mp4",
+      "start": "00:00:05",
+      "end": "00:00:52",
+      "durationSec": 47,
+      "bannerTitle": "Tiêu đề hộp trắng 4 đến 8 từ",
+      "viralReason": "1 câu giải thích lý do dễ viral",
+      "captions": [
+        { "text": "CẢNH SÁT CHẶN XE LÚC 2 GIỜ SÁNG", "highlight": "2 GIỜ SÁNG" },
+        { "text": "TÀI XẾ BẤT NGỜ KHÓA CỬA CỐ THỦ", "highlight": "KHÓA CỬA" }
+      ]
+    }
+  ]
+}
+Nội dung nguồn:
+${content.slice(0, 8000)}`;
+
+        try {
+          const res = await this.callGeminiSmart(prompt);
+          document.getElementById('hlModelBadge').textContent = `⚡ ${res.model}`;
+          const parsed = this.parseAiJson(res.text);
+          if (!parsed?.clips?.length) throw new Error('Không phân tích được danh sách clip từ AI.');
+          this.hlClips = parsed.clips;
+          this.renderHighlightCards();
+          this.selectClipForPreview(0);
+          document.getElementById('hlBlueprintsSection').classList.remove('hidden');
+          this.toast(`Đã lọc xong ${this.hlClips.length} đoạn highlight viral!`, 'success');
+        } catch (err) {
+          this.toast(`Lỗi AI: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '⚡ AI Lọc Đoạn Highlight Viral';
+        }
+      }
+
+      renderHighlightCards() {
+        const grid = document.getElementById('hlCardsGrid');
+        grid.innerHTML = this.hlClips.map((c, idx) => `
+          <div class="bg-yt-card border ${this.activeClipIdx === idx ? 'border-yt-red' : 'border-yt-border'} rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-mono font-bold text-emerald-400 truncate">${this.escHtml(c.fileName || `Short_0${idx+1}.mp4`)}</span>
+              <span class="bg-yt-surface px-2 py-0.5 rounded font-mono text-[11px] shrink-0">${c.start} - ${c.end} (${c.durationSec || 45}s)</span>
+            </div>
+            <div>
+              <label class="text-[10px] text-yt-muted uppercase font-bold">Tiêu đề hộp trắng (Sửa trực tiếp):</label>
+              <input type="text" value="${this.escAttr(c.bannerTitle)}" oninput="app.updateClipBanner(${idx}, this.value)" class="w-full mt-1 bg-yt-bg border border-yt-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            </div>
+            <p class="text-xs text-yt-muted"><strong class="text-amber-400">Lý do Viral:</strong> ${this.escHtml(c.viralReason || '')}</p>
+            <div class="bg-yt-bg border border-yt-border rounded-lg p-2 text-[11px] space-y-1 max-h-24 overflow-y-auto">
+              ${(c.captions || []).map(cap => {
+                const hi = cap.highlight ? cap.text.replace(cap.highlight, `<span style="color:${this.hlColor}" class="font-black">${cap.highlight}</span>`) : cap.text;
+                return `<div>• ${hi}</div>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button onclick="app.selectClipForPreview(${idx})" class="flex-1 bg-yt-red hover:bg-yt-redHover text-white font-bold text-[11px] py-1.5 px-2 rounded-lg">👁️ Xem trước 9:16</button>
+              <button onclick="app.downloadAssFile(${idx})" class="bg-yt-surface hover:bg-yt-hover border border-yt-border text-[11px] font-semibold py-1.5 px-2.5 rounded-lg">📄 Tải .ASS</button>
+              <button onclick="app.copyCapCutClip(${idx})" class="bg-yt-surface hover:bg-yt-hover border border-yt-border text-[11px] font-semibold py-1.5 px-2.5 rounded-lg">📋 Copy CapCut</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateClipBanner(idx, val) {
+        if (this.hlClips[idx]) {
+          this.hlClips[idx].bannerTitle = val;
+          if (this.activeClipIdx === idx) {
+            document.getElementById('hlBannerEditInput').value = val;
+            this.drawPreviewFrame();
+          }
+        }
+      }
+
+      updateActiveBannerText(val) {
+        if (this.activeClipIdx >= 0 && this.hlClips[this.activeClipIdx]) {
+          this.hlClips[this.activeClipIdx].bannerTitle = val;
+        }
+        this.drawPreviewFrame();
+      }
+
+      selectClipForPreview(idx) {
+        this.activeClipIdx = idx;
+        const c = this.hlClips[idx];
+        if (!c) return;
+        document.getElementById('hlBannerEditInput').value = c.bannerTitle || '';
+        document.getElementById('capcutQuickSpec').textContent = `File: ${c.fileName}\nMốc cắt: ${c.start} → ${c.end} (${c.durationSec}s)\nHộp tiêu đề trắng: ${c.bannerTitle}\nTỷ lệ: 9:16 | Canvas Blur | Màu nhấn phụ đề: ${this.hlColor}`;
+        this.renderHighlightCards();
+
+        const vid = document.getElementById('hlHiddenVideo');
+        if (this.localVideoUrl && vid.readyState >= 1) {
+          vid.currentTime = Math.min(this.hmsToSec(c.start), Math.max(0, vid.duration - 1));
+        }
+        this.drawPreviewFrame();
+      }
+
+      copyCapCutClip(idx) {
+        const c = this.hlClips[idx];
+        if (!c) return;
+        const txt = `✂️ HƯỚNG DẪN DỰNG CAPCUT 9:16\n- File: ${c.fileName}\n- Mốc cắt: ${c.start} - ${c.end} (${c.durationSec}s)\n- Hộp tiêu đề trắng (y trên): ${c.bannerTitle}\n- Khung: 9:16 -> Bảng vẽ -> Mờ (Blur)\n- Phụ đề động: In hoa đậm, viền đen dày, màu nhấn ${this.hlColor}`;
+        this.copyText(txt);
+      }
+
+      copyActiveCapCutGuide() {
+        if (this.activeClipIdx >= 0) this.copyCapCutClip(this.activeClipIdx);
+        else this.toast('Hãy chọn một clip trước!', 'info');
+      }
+
+      downloadAssFile(idx) {
+        const c = this.hlClips[idx];
+        if (!c) return;
+        const assColor = this.hexToAssColor(this.hlColor);
+        const header = `[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: ViralSub,Arial,68,&H00FFFFFF,${assColor},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,480,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+        const caps = c.captions?.length ? c.captions : [{ text: (c.bannerTitle || 'HIGHLIGHT VIRAL').toUpperCase(), highlight: '' }];
+        const dur = Math.max(5, c.durationSec || 30);
+        const step = dur / caps.length;
+        const lines = caps.map((cap, i) => {
+          const s = this.secToAssTime(i * step);
+          const e = this.secToAssTime((i + 1) * step);
+          const words = (cap.text || '').toUpperCase().split(/\s+/).filter(Boolean);
+          const kDur = Math.max(15, Math.floor((step * 100) / Math.max(1, words.length)));
+          const karaoke = words.map(w => `{\\k${kDur}}${w}`).join(' ');
+          return `Dialogue: 0,${s},${e},ViralSub,,0,0,0,,${karaoke}`;
+        }).join('\n');
+
+        this.triggerDownload(`${(c.fileName || `Short_0${idx+1}`).replace(/\.mp4$/i, '')}.ass`, header + lines, 'text/plain;charset=utf-8');
+        this.toast('Đã tải tệp phụ đề Karaoke .ASS!', 'success');
+      }
+
+      // =====================================================================
+      // LIVE 9:16 PREVIEW CANVAS & WEBM EXPORT
+      // =====================================================================
+      toggleCanvasFitMode() {
+        this.hlFitMode = this.hlFitMode === 'blur' ? 'crop' : 'blur';
+        document.getElementById('btnCanvasFitMode').textContent = this.hlFitMode === 'blur' ? '🖼️ Chế độ: 16:9 + Nền mờ' : '🖼️ Chế độ: Crop 9:16 Tràn viền';
+        this.drawPreviewFrame();
+      }
+
+      drawPreviewFrame() {
+        const canvas = document.getElementById('hlPreviewCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1080, H = 1920;
+        const vid = document.getElementById('hlHiddenVideo');
+
+        ctx.fillStyle = '#0f0f0f';
+        ctx.fillRect(0, 0, W, H);
+
+        // 1. Video Background & Main Layer
+        if (this.localVideoUrl && vid.readyState >= 2) {
+          const vw = vid.videoWidth || 1280, vh = vid.videoHeight || 720;
+          if (this.hlFitMode === 'blur') {
+            ctx.save();
+            ctx.filter = 'blur(28px) brightness(0.85)';
+            const scaleBg = Math.max(W / vw, H / vh);
+            ctx.drawImage(vid, (W - vw * scaleBg) / 2, (H - vh * scaleBg) / 2, vw * scaleBg, vh * scaleBg);
+            ctx.restore();
+
+            const drawW = W;
+            const drawH = (vh / vw) * W;
+            ctx.drawImage(vid, 0, (H - drawH) / 2, drawW, drawH);
+          } else {
+            const scaleCrop = Math.max(W / vw, H / vh);
+            ctx.drawImage(vid, (W - vw * scaleCrop) / 2, (H - vh * scaleCrop) / 2, vw * scaleCrop, vh * scaleCrop);
+          }
+        } else {
+          // Placeholder gradient + 16:9 frame
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, '#1e1b4b');
+          grad.addColorStop(0.5, '#0f0f0f');
+          grad.addColorStop(1, '#18181b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.fillStyle = '#272727';
+          ctx.fillRect(0, (H - 608) / 2, W, 608);
+          ctx.fillStyle = '#aaaaaa';
+          ctx.font = 'bold 34px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('VIDEO CHÍNH 16:9 (CHỌN FILE ĐỂ XEM THẬT)', W / 2, H / 2);
+        }
+
+        // 2. White Hook Banner Box (y ~ 260-380px)
+        const bannerText = document.getElementById('hlBannerEditInput').value.trim() || this.hlClips[this.activeClipIdx]?.bannerTitle || 'KHOẢNH KHẮC GÂY SỐC NHẤT VIDEO';
+        const fontSize = parseInt(document.getElementById('hlBannerFontSize').value || 54, 10);
+        ctx.font = `900 ${fontSize}px Inter, sans-serif`;
+        const boxW = 920, boxH = 150, boxX = (W - boxW) / 2, boxY = 260;
+
+        ctx.fillStyle = '#ffffff';
+        this.roundRect(ctx, boxX, boxY, boxW, boxH, 28);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f0f0f';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        this.wrapText(ctx, bannerText, W / 2, boxY + boxH / 2, boxW - 60, fontSize + 10);
+
+        // 3. Dynamic Word-by-Word Subtitle (y ~ 1380px)
+        const activeClip = this.hlClips[this.activeClipIdx];
+        const sampleCap = activeClip?.captions?.[0] || { text: 'PHỤ ĐỀ ĐỘNG NỔI BẬT TỪNG TỪ', highlight: 'NỔI BẬT' };
+        const words = (sampleCap.text || '').toUpperCase().split(/\s+/);
+        ctx.font = '900 62px Inter, sans-serif';
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = '#000000';
+        ctx.lineJoin = 'round';
+
+        const activeWordIdx = Math.floor((Date.now() / 550) % Math.max(1, words.length));
+        const fullLine = words.join(' ');
+        const totalW = ctx.measureText(fullLine).width;
+        let curX = (W - Math.min(totalW, 960)) / 2;
+        ctx.textAlign = 'left';
+
+        words.forEach((w, i) => {
+          const isHi = i === activeWordIdx || (sampleCap.highlight && sampleCap.highlight.toUpperCase().includes(w));
+          ctx.fillStyle = isHi ? this.hlColor : '#ffffff';
+          const wSpace = w + ' ';
+          ctx.strokeText(wSpace, curX, 1380);
+          ctx.fillText(wSpace, curX, 1380);
+          curX += ctx.measureText(wSpace).width;
+        });
+
+        // 4. Safe Zone Grid (Bottom 20%, Right 15%)
+        if (document.getElementById('hlSafeZoneToggle').checked) {
+          ctx.fillStyle = 'rgba(255, 0, 0, 0.18)';
+          ctx.fillRect(0, H * 0.80, W, H * 0.20); // Bottom 20%
+          ctx.fillRect(W * 0.85, 0, W * 0.15, H * 0.80); // Right 15%
+          ctx.strokeStyle = 'rgba(255, 80, 80, 0.75)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([12, 10]);
+          ctx.strokeRect(2, H * 0.80, W - 4, H * 0.20 - 2);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fca5a5';
+          ctx.font = 'bold 28px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('VÙNG CHE CHỮ TIKTOK / SHORTS (20% ĐÁY)', W / 2, H * 0.90);
+        }
+      }
+
+      togglePreviewPlayback() {
+        const vid = document.getElementById('hlHiddenVideo');
+        const btn = document.getElementById('btnPlayPreview');
+        if (!this.localVideoUrl) return this.toast('Hãy chọn tệp video từ máy (ô số 2) để phát xem thử!', 'info');
+
+        if (this.isPreviewPlaying) {
+          this.isPreviewPlaying = false;
+          vid.pause();
+          cancelAnimationFrame(this.previewRaf);
+          btn.textContent = '▶ Phát xem thử';
+        } else {
+          this.isPreviewPlaying = true;
+          vid.muted = false;
+          vid.play();
+          btn.textContent = '⏸ Tạm dừng';
+          const loop = () => {
+            if (!this.isPreviewPlaying) return;
+            this.drawPreviewFrame();
+            this.previewRaf = requestAnimationFrame(loop);
+          };
+          loop();
+        }
+      }
+
+      async exportHighlightWebM() {
+        const vid = document.getElementById('hlHiddenVideo');
+        if (!this.localVideoUrl) return this.toast('Vui lòng chọn tệp video cục bộ ở ô số 2 trước khi xuất clip!', 'error');
+
+        const clip = this.hlClips[this.activeClipIdx] || { start: '00:00:00', end: '00:00:10', fileName: 'Short_01_Highlight.mp4' };
+        const startSec = this.hmsToSec(clip.start);
+        const endSec = Math.min(vid.duration || 10, Math.max(startSec + 3, this.hmsToSec(clip.end)));
+        const totalDur = endSec - startSec;
+
+        const canvas = document.getElementById('hlPreviewCanvas');
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+        const progWrap = document.getElementById('hlExportProgressWrap');
+        const progBar = document.getElementById('hlExportProgressBar');
+        const progTxt = document.getElementById('hlExportProgressText');
+        progWrap.classList.remove('hidden');
+
+        vid.currentTime = startSec;
+        vid.muted = true;
+        await new Promise(r => { vid.onseeked = r; });
+
+        recorder.start();
+        vid.play();
+
+        const renderLoop = () => {
+          this.drawPreviewFrame();
+          const pct = Math.min(100, Math.round(((vid.currentTime - startSec) / totalDur) * 100));
+          progBar.style.width = `${pct}%`;
+          progTxt.textContent = `Đang xuất clip 9:16... ${pct}%`;
+          if (vid.currentTime < endSec && !vid.paused) {
+            requestAnimationFrame(renderLoop);
+          } else {
+            vid.pause();
+            recorder.stop();
+          }
+        };
+        renderLoop();
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (clip.fileName || 'Short_9x16').replace(/\.mp4$/i, '') + '.webm';
+          a.click();
+          URL.revokeObjectURL(url);
+          progTxt.textContent = '✓ Xuất clip hoàn tất!';
+          this.toast('Đã tải xuống clip 9:16 (.webm)!', 'success');
+        };
+      }
+
+      // =====================================================================
+      // EXPORT SUB-TABS & PYTHON AUTO TOOL GENERATOR
+      // =====================================================================
+      switchExportSubTab(t) {
+        document.getElementById('subtab-capcut').classList.toggle('hidden', t !== 'capcut');
+        document.getElementById('subtab-python').classList.toggle('hidden', t !== 'python');
+        document.getElementById('subtab-btn-capcut').className = t === 'capcut' ? 'px-3 py-2 text-yt-red border-b-2 border-yt-red' : 'px-3 py-2 text-yt-muted hover:text-white';
+        document.getElementById('subtab-btn-python').className = t === 'python' ? 'px-3 py-2 text-yt-red border-b-2 border-yt-red' : 'px-3 py-2 text-yt-muted hover:text-white';
+      }
+
+      getPythonScriptCode() {
+        return `import os, json, subprocess
+from concurrent.futures import ThreadPoolExecutor
+from faster_whisper import WhisperModel
+from google import genai
+
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "DAN_API_KEY_CUA_BAN")
+INPUT_DIR = "./videos_in"
+OUTPUT_DIR = "./shorts_out"
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+client = genai.Client(api_key=GEMINI_API_KEY)
+whisper = WhisperModel("base", compute_type="int8")
+
+def escape_drawtext(text):
+    return text.replace("\\\\", "\\\\\\\\").replace(":", "\\\\:").replace("'", "\\\\\\\\'")
+
+def process_video(video_path):
+    name = os.path.splitext(os.path.basename(video_path))[0]
+    segments, _ = whisper.transcribe(video_path, word_timestamps=True)
+    transcript = "\\n".join([f"[{s.start:.1f}-{s.end:.1f}] {s.text.strip()}" for s in segments])
+
+    prompt = f"""Chọn 3 đoạn highlight viral (35-60s) có hook 3s đầu từ transcript sau.
+Trả về JSON: {{"clips":[{{"start":10.0,"end":55.0,"title":"Tiêu đề 5 từ"}}]}}
+{transcript[:6000]}"""
+    resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    raw = resp.text.replace("\`\`\`json", "").replace("\`\`\`", "").strip()
+    clips = json.loads(raw).get("clips", [])
+
+    for idx, c in enumerate(clips, 1):
+        out_mp4 = os.path.join(OUTPUT_DIR, f"{name}_Short_{idx:02d}.mp4")
+        title_esc = escape_drawtext(c["title"])
+        vf = (
+            "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
+            "crop=1080:1920,boxblur=20:5,eq=brightness=-0.15[bg];"
+            "[0:v]scale=1080:-2[fg];"
+            "[bg][fg]overlay=(W-w)/2:(H-h)/2,"
+            f"drawtext=text='{title_esc}':fontsize=52:fontcolor=black:box=1:"
+            "boxcolor=white@0.95:boxborderw=24:x=(w-text_w)/2:y=280"
+        )
+        cmd = [
+            "ffmpeg", "-y", "-ss", str(c["start"]), "-to", str(c["end"]),
+            "-i", video_path, "-vf", vf, "-c:v", "libx264", "-preset", "fast",
+            "-c:a", "aac", out_mp4
+        ]
+        subprocess.run(cmd, check=True)
+        print("OK:", out_mp4)
+
+if __name__ == "__main__":
+    files = [os.path.join(INPUT_DIR, f) for f in os.listdir(INPUT_DIR) if f.endswith((".mp4", ".mov"))]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pool.map(process_video, files)
+`;
+      }
+
+      renderPythonCode() {
+        document.getElementById('pythonCodePreview').textContent = this.getPythonScriptCode();
+      }
+
+      copyPythonScript() {
+        this.copyText(this.getPythonScriptCode());
+      }
+
+      downloadPythonScript() {
+        this.triggerDownload('auto_short_maker.py', this.getPythonScriptCode(), 'text/x-python;charset=utf-8');
+        this.toast('Đã tải file auto_short_maker.py!', 'success');
+      }
+
+      // =====================================================================
+      // KHO VAULT & CSV EXPORT
+      // =====================================================================
+      saveHighlightProjectToVault() {
+        if (!this.hlClips.length) return this.toast('Chưa có đoạn highlight nào để lưu!', 'info');
+        const title = document.getElementById('hlYtMeta').textContent || 'Dự án Cắt Highlight 9:16';
+        this.vault.unshift({
+          id: 'hl_' + Date.now(),
+          type: 'highlight',
+          title,
+          channelTitle: `${this.hlClips.length} clip 9:16`,
+          viewCount: 0,
+          subscriberCount: 0,
+          savedAt: new Date().toISOString()
+        });
+        localStorage.setItem('reup_vault_v2', JSON.stringify(this.vault));
+        this.updateVaultBadge();
+        this.toast('Đã lưu dự án Highlight vào Kho Vault!', 'success');
+      }
+
+      updateVaultBadge() {
+        document.getElementById('deskVaultCount').textContent = this.vault.length;
+      }
+
+      renderVault() {
+        const grid = document.getElementById('vaultGrid');
+        if (!this.vault.length) {
+          grid.innerHTML = '<div class="col-span-full py-12 text-center text-yt-muted text-sm">Kho Vault đang trống. Hãy lưu video từ ReUp Studio hoặc dự án Highlight.</div>';
+          return;
+        }
+        grid.innerHTML = this.vault.map((v, i) => `
+          <div class="bg-yt-card border border-yt-border rounded-xl p-3.5 space-y-2 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${v.type === 'highlight' ? 'bg-purple-950 text-purple-300' : 'bg-yt-surface text-yt-muted'}">${v.type === 'highlight' ? '✂️ HIGHLIGHT' : '📹 VIDEO'}</span>
+                <button onclick="app.removeVaultItem(${i})" class="text-yt-muted hover:text-red-400 text-xs">✕</button>
+              </div>
+              <h4 class="font-bold text-sm text-white line-clamp-2 mt-1.5">${this.escHtml(v.title)}</h4>
+              <p class="text-xs text-yt-muted mt-1">${this.escHtml(v.channelTitle || '')}</p>
+            </div>
+            ${v.type !== 'highlight' ? `<button onclick="app.openStudio('${v.id}')" class="w-full bg-yt-surface hover:bg-yt-hover py-1.5 rounded-lg text-xs font-bold">Mở ReUp Studio</button>` : ''}
+          </div>
+        `).join('');
+      }
+
+      removeVaultItem(i) {
+        this.vault.splice(i, 1);
+        localStorage.setItem('reup_vault_v2', JSON.stringify(this.vault));
+        this.updateVaultBadge();
+        this.renderVault();
+      }
+
+      clearVaultConfirm() {
+        this.vault = [];
+        localStorage.setItem('reup_vault_v2', '[]');
+        this.updateVaultBadge();
+        this.renderVault();
+        this.toast('Đã làm sạch Kho Vault.', 'info');
+      }
+
+      exportVaultCSV() {
+        if (!this.vault.length) return this.toast('Kho Vault đang trống!', 'error');
+        const rows = [['Loai', 'ID', 'Tieu De', 'Kenh', 'Link']];
+        this.vault.forEach(v => rows.push([v.type || 'video', v.id, `"${(v.title || '').replace(/"/g, '""')}"`, `"${(v.channelTitle || '').replace(/"/g, '""')}"`, v.type === 'highlight' ? '' : `https://www.youtube.com/watch?v=${v.id}`]));
+        const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+        this.triggerDownload(`YouTube_ReUp_Vault_${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
+        this.toast('Đã xuất tệp CSV chuẩn UTF-8 BOM!', 'success');
+      }
+
+      // =====================================================================
+      // HELPERS
+      // =====================================================================
+      triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      wrapText(ctx, text, x, y, maxW, lineH) {
+        const words = text.split(' ');
+        const lines = [];
+        let cur = '';
+        words.forEach(w => {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        });
+        if (cur) lines.push(cur);
+        const startY = y - ((lines.length - 1) * lineH) / 2;
+        lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, x, startY + i * lineH));
+      }
+
+      hexToAssColor(hex) {
+        const h = hex.replace('#', '');
+        return `&H00${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`;
+      }
+
+      secToAssTime(sec) {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        const cs = Math.floor((sec % 1) * 100);
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+      }
+
+      hmsToSec(str) {
+        const parts = (str || '0').split(':').map(Number);
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return parts[0] || 0;
+      }
+
+      parseIsoDuration(iso) {
+        const m = (iso || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+        if (!m) return 0;
+        return (parseInt(m[1] || 0) * 3600) + (parseInt(m[2] || 0) * 60) + parseInt(m[3] || 0);
+      }
+
+      fmtDur(sec) {
+        const h = Math.floor((sec || 0) / 3600), m = Math.floor(((sec || 0) % 3600) / 60), s = Math.floor((sec || 0) % 60);
+        return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      fmtNum(n) {
+        if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+        if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+        return String(n || 0);
+      }
+
+      escHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      escAttr(s) {
+        return String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      }
+    }
+
+    let app;
+    window.addEventListener('DOMContentLoaded', () => { app = new YouTubeReUpApp(); });
+  </script>
+</body>
+</html>
