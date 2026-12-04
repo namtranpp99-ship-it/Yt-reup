@@ -39,7 +39,8 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html { background: var(--bg); overflow-x: clip; }
+    body {
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
@@ -49,7 +50,7 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
+      overflow-x: clip;
       min-height: 100vh;
     }
     a { color: inherit; text-decoration: none; }
@@ -229,7 +230,14 @@
     }
     .yt-card {
       display: flex; flex-direction: column; min-width: 0;
-      border-radius: 12px; transition: transform 0.16s ease;
+      border-radius: 12px;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .yt-card.settled {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 308px;
+      contain: layout style;
     }
 
     /* Intrinsic 56.25% padding-top box guarantees exact 16:9 on every browser */
@@ -243,6 +251,7 @@
       border: 1px solid rgba(255, 255, 255, 0.065);
       overflow: hidden;
       cursor: pointer;
+      transition: border-color 0.24s ease, box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .thumb-img {
       position: absolute;
@@ -250,10 +259,13 @@
       width: 100%; height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .yt-card:hover .thumb-img { transform: scale(1.022); }
-    .thumb-img.dimmed { opacity: 0.38; filter: grayscale(0.85); }
+    .thumb-img.fade-in { opacity: 0; }
+    .thumb-img.fade-in.loaded, .thumb-img[src^="data:"] { opacity: 1; }
+    .thumb-img.dimmed { opacity: 0.38 !important; filter: grayscale(0.85); }
 
     .thumb-fallback {
       position: absolute; inset: 0;
@@ -263,27 +275,27 @@
     }
     .thumb-fallback.show { display: flex; }
 
-    /* Smoked-Glass Badges (Zero Toy Gradients) */
+    /* Zero-Overdraw Matte Badges (0 per-card Gaussian blur passes for 120fps Retina scrolling!) */
     .badge-dur {
       position: absolute; bottom: 7px; right: 7px; z-index: 3;
-      background: rgba(9, 9, 11, 0.84); backdrop-filter: blur(6px);
+      background: rgba(9, 9, 12, 0.88);
       color: #f4f4f5; font-size: 11.5px; font-weight: 600;
       padding: 2px 6px; border-radius: 5px;
       font-variant-numeric: tabular-nums;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.09);
     }
     .badge-tl {
       position: absolute; top: 7px; left: 7px; z-index: 3;
       display: flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 14px);
     }
     .score-pill, .vel-pill, .out-pill, .gem-pill, .true-out-pill, .shorts-pill, .st-pill {
-      background: rgba(10, 10, 13, 0.82); backdrop-filter: blur(8px);
+      background: rgba(9, 9, 12, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.13);
       color: #f4f4f5; font-size: 10.5px; font-weight: 600;
       padding: 2px 6.5px; border-radius: 5px;
       display: inline-flex; align-items: center; gap: 4px;
       font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
     .score-pill::before {
       content: ""; width: 5.5px; height: 5.5px; border-radius: 50%; background: #a1a1aa; flex-shrink: 0;
@@ -731,7 +743,7 @@
       .country-pill select { font-size: 11px; max-width: 62px; }
       .quota-pill { height: 29px; padding: 0 6px; font-size: 10px; }
       .bridge-pill { height: 29px; padding: 0 7px; font-size: 10px; }
-      #hdrTasteBtn, #hdrCloudBtn { display: none; }
+      #hdrTasteBtn, #hdrCloudBtn, #btnGridDensity { display: none; }
     }
     @media (min-width: 640px) {
       .search-wrap { display: flex; }
@@ -747,8 +759,105 @@
       .yt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .studio-grid { grid-template-columns: 7fr 5fr; }
     }
-    @media (min-width: 1400px) {
-      .yt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    /* Tuned specifically for MacBook Air/Pro Retina (1260px+ logical viewport = crisp 4 columns!) */
+    @media (min-width: 1260px) {
+      body:not([data-density="spacious"]) .yt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1420px) {
+      body[data-density="compact"] .yt-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 13px; }
+    }
+
+    /* =========================================================================
+       V12.8 APPLE SPRING MOTION, 3-SCENE HOVER SCRUBBER & GPU COMPOSITOR
+       ========================================================================= */
+    @keyframes cardSpringIn {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes tabFadeSlide {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes modalSpringIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.965); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes chSlideUp {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes toastSpringIn {
+      from { opacity: 0; transform: translate3d(18px, 0, 0) scale(0.96); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .yt-card.card-enter {
+      animation: cardSpringIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--stagger, 0) * 24ms);
+    }
+    .tab-panel:not(.hidden) {
+      animation: tabFadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .modal-bg:not(.hidden) .modal-card {
+      animation: modalSpringIn 0.23s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ch-overlay:not(.hidden) {
+      animation: chSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .toast-item {
+      animation: toastSpringIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Tactile Micro-Press Spring on Interactive Controls */
+    .btn, .act-pill, .yt-chip, .fmt-btn, .cmd-pill, .rail-btn, .preset-pill, .ch-quick-pill {
+      will-change: transform;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn:active, .act-pill:active, .yt-chip:active, .fmt-btn:active, .cmd-pill:active, .rail-btn:active, .preset-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Desktop Pointer Hover Lift, Specular Border & Instant 3-Scene Storyboard Scrubber */
+    @media (hover: hover) and (pointer: fine) {
+      .yt-card:hover { transform: translate3d(0, -3px, 0); }
+      .yt-card:hover .thumb-wrap {
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.72);
+      }
+      .yt-card:hover .thumb-img { transform: scale(1.03); }
+    }
+
+    .hover-scrub-bar {
+      position: absolute; left: 8px; right: 8px; bottom: 5px; z-index: 5;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+      pointer-events: none; opacity: 0; transform: translate3d(0, 3px, 0);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .thumb-wrap.scrubbing .hover-scrub-bar { opacity: 1; transform: translate3d(0, 0, 0); }
+    .thumb-wrap.scrubbing .badge-dur { opacity: 0.15; transition: opacity 0.15s ease; }
+    .scrub-seg {
+      height: 2.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.26); overflow: hidden;
+    }
+    .scrub-seg.active { background: #f4f4f5; box-shadow: 0 0 6px rgba(255,255,255,0.65); }
+
+    /* Floating Smooth Scroll-To-Top Pill */
+    .fab-top {
+      position: fixed; right: 18px; bottom: 22px; z-index: 48;
+      height: 34px; padding: 0 12px; border-radius: 999px;
+      background: rgba(18, 18, 24, 0.9); backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong); color: #e4e4e7;
+      font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      opacity: 0; pointer-events: none; transform: translate3d(0, 10px, 0);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease;
+    }
+    .fab-top.visible { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0); }
+    .fab-top:hover { background: #24242f; color: #fff; }
+    @media (max-width: 1023px) { .fab-top { bottom: 68px; right: 12px; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
   <script>
@@ -856,6 +965,10 @@
 
       <button id="hdrTasteBtn" class="icon-btn" title="Hồ sơ Thuật toán Đề xuất Real-Time" onclick="app.openTasteModal()">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>
+      </button>
+
+      <button id="btnGridDensity" class="icon-btn" title="Đổi mật độ lưới hiển thị (Chuẩn 4 cột / Thoáng 3 cột / Dày 5 cột)" onclick="app.cycleGridDensity()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       </button>
 
       <button class="icon-btn" title="Bộ lọc nhanh &amp; Tiết kiệm Search Quota" onclick="app.openFilterModal()">
@@ -2276,6 +2389,12 @@
     </div>
   </div>
 
+  <!-- Floating Smooth Scroll-to-Top Pill -->
+  <button id="fabScrollTop" class="fab-top" onclick="app.scrollToTopSmooth()" title="Cuộn mượt lên đầu trang">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    <span>Đầu trang</span>
+  </button>
+
   <!-- =======================================================================
        VANILLA JAVASCRIPT ENGINE (YOUTUBE REUP PRO V11 — ZERO EXTERNAL CDNS)
        ======================================================================= -->
@@ -2709,6 +2828,7 @@
         this.updateTransformUI(true);
         this.drawHeatmapCanvas();
         this.setupInfiniteObserver();
+        this.initMotionAndM4Engine();
         this.probeBridge(true);
 
         if (!this._bridgeTimer) {
@@ -3094,7 +3214,7 @@
         return `
           <article class="yt-card pl-feed-card" data-pl-card="${this.escAttr(p.id)}">
             <div class="thumb-wrap" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">
-              <img class="thumb-img" src="${this.escAttr(thumb)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="ytThumbFallback(this, '${this.escJs(p.leadVideoId || '')}')">
+              <img class="thumb-img fade-in ${String(thumb).startsWith('data:') ? 'loaded' : ''}" src="${this.escAttr(thumb)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" onload="this.classList.add('loaded')" onerror="ytThumbFallback(this, '${this.escJs(p.leadVideoId || '')}')">
               <div class="thumb-fallback"><span>Playlist</span></div>
               <div class="badge-tl">
                 <span class="score-pill hi">${p.plScore || 90}</span>
@@ -3780,6 +3900,7 @@
           return;
         }
         grid.innerHTML = list.map(p => this.buildFeedPlaylistCardHTML(p)).join('');
+        this.animateAndSettleCards(grid.querySelectorAll('.yt-card'));
       }
 
       async runPlHubKeywordSearch(overrideKw = null) {
@@ -4589,9 +4710,10 @@
               <strong style="color:#86efac; font-size:14px;">🟢 Đã kết nối Trạm Tự Động PC (${this.escHtml(this.bridgeInfo.version || 'V12')})</strong>
               <button class="btn btn-sm btn-dark" onclick="app.probeBridge(false).then(()=>app.renderBridgeModal())">🔄 Làm mới</button>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:8px; margin-top:10px;">
-              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">🎬 yt-dlp: <strong style="color:${t.ytdlp ? 'var(--green)' : 'var(--red)'};">${t.ytdlp ? 'Sẵn sàng' : 'Chưa cài'}</strong></div>
-              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">⚡ FFmpeg: <strong style="color:${t.ffmpeg ? 'var(--green)' : 'var(--red)'};">${t.ffmpeg ? this.escHtml(t.hwAccel || 'libx264') : 'Chưa cài'}</strong></div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); gap:8px; margin-top:10px;">
+              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">Chip &amp; Đa luồng: <strong style="color:#fff;">${this.escHtml(t.cpuModel || 'Apple Silicon')} · ${t.parallelWorkers || 2} luồng</strong></div>
+              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">yt-dlp (8 luồng): <strong style="color:${t.ytdlp ? 'var(--green)' : 'var(--red)'};">${t.ytdlp ? 'Sẵn sàng' : 'Chưa cài'}</strong></div>
+              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">FFmpeg GPU: <strong style="color:${t.ffmpeg ? 'var(--green)' : 'var(--red)'};">${t.ffmpeg ? this.escHtml(t.hwAccel || 'libx264') : 'Chưa cài'}</strong></div>
             </div>
           </div>
           <div class="row">
@@ -6584,9 +6706,188 @@
         return out;
       }
 
+      /* =====================================================================
+         V12.8 120FPS APPLE SPRING MOTION, VIRTUALIZATION & 3-SCENE HOVER SCRUB
+         ===================================================================== */
+      initMotionAndM4Engine() {
+        if (this._motionBound) return;
+        this._motionBound = true;
+
+        // 1. Dynamic zero-CDN preconnect warmup for instant YouTube thumbnail & API TLS handshakes
+        try {
+          ['https://i.ytimg.com', 'https://www.googleapis.com'].forEach(origin => {
+            const lk = document.createElement('link');
+            lk.rel = 'preconnect';
+            lk.href = origin;
+            lk.crossOrigin = 'anonymous';
+            document.head.appendChild(lk);
+          });
+        } catch (e) {}
+
+        // 2. Restore saved Retina Grid Density ('standard' = 4-col on MacBook M4, 'spacious' = 3-col, 'compact' = 5-col)
+        this.gridDensity = localStorage.getItem('yt_reup_v12_density') || 'standard';
+        document.body.dataset.density = this.gridDensity;
+
+        // 3. Global capture-phase image fade-in safety
+        document.addEventListener('load', e => {
+          const el = e.target;
+          if (el && el.classList && el.classList.contains('thumb-img')) el.classList.add('loaded');
+        }, true);
+
+        // 4. Passive rAF Scroll-To-Top Floating Pill controller
+        let scrollTick = false;
+        window.addEventListener('scroll', () => {
+          if (scrollTick) return;
+          scrollTick = true;
+          requestAnimationFrame(() => {
+            scrollTick = false;
+            const sy = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+            const fab = document.getElementById('fabScrollTop');
+            if (fab) fab.classList.toggle('visible', sy > 360);
+          });
+        }, { passive: true });
+
+        // 5. Event-delegated Instant 3-Scene Storyboard Hover Scrubber (0 API quota, 0 video-player lag!)
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          let activeWrap = null;
+          let hoverTimer = null;
+          let autoCycleTimer = null;
+          let curSceneIdx = 0;
+          let validFrames = [];
+
+          const setScrubScene = (wrap, idx) => {
+            if (!wrap) return;
+            curSceneIdx = idx;
+            const segs = wrap.querySelectorAll('.scrub-seg');
+            segs.forEach((s, i) => s.classList.toggle('active', i === idx));
+            const img = wrap.querySelector('.thumb-img');
+            if (img && validFrames[idx]) {
+              img.src = validFrames[idx];
+              img.classList.add('loaded');
+            }
+          };
+
+          const cleanupHover = () => {
+            clearTimeout(hoverTimer);
+            clearInterval(autoCycleTimer);
+            hoverTimer = null;
+            autoCycleTimer = null;
+            if (activeWrap) {
+              activeWrap.classList.remove('scrubbing');
+              const img = activeWrap.querySelector('.thumb-img');
+              if (img && img.dataset.origSrc) img.src = img.dataset.origSrc;
+              const bar = activeWrap.querySelector('.hover-scrub-bar');
+              if (bar) bar.remove();
+            }
+            activeWrap = null;
+            validFrames = [];
+          };
+
+          document.addEventListener('mouseover', e => {
+            const wrap = e.target.closest?.('.yt-card[data-vid-card] .thumb-wrap');
+            if (!wrap || wrap === activeWrap) return;
+            cleanupHover();
+            activeWrap = wrap;
+            const vidId = wrap.dataset.vidId || wrap.closest('[data-vid-card]')?.dataset.vidCard || '';
+            const isRealYt = /^[A-Za-z0-9_-]{11}$/.test(vidId) && !vidId.startsWith('demo_');
+
+            hoverTimer = setTimeout(() => {
+              if (activeWrap !== wrap) return;
+              let bar = wrap.querySelector('.hover-scrub-bar');
+              if (!bar) {
+                bar = document.createElement('div');
+                bar.className = 'hover-scrub-bar';
+                bar.innerHTML = '<div class="scrub-seg active"></div><div class="scrub-seg"></div><div class="scrub-seg"></div>';
+                wrap.appendChild(bar);
+              }
+              requestAnimationFrame(() => wrap.classList.add('scrubbing'));
+
+              if (isRealYt) {
+                const orig = wrap.querySelector('.thumb-img')?.dataset.origSrc || `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
+                validFrames = [orig, orig, orig];
+                [1, 2, 3].forEach((n, idx) => {
+                  const u = `https://i.ytimg.com/vi/${vidId}/hq${n}.jpg`;
+                  const pr = new Image();
+                  pr.onload = () => {
+                    // Ignore 120x90 gray missing-thumbnail placeholders; only accept genuine 480x360 scene frames!
+                    if (pr.naturalWidth > 130) {
+                      validFrames[idx] = u;
+                      if (activeWrap === wrap && curSceneIdx === idx) setScrubScene(wrap, idx);
+                    }
+                  };
+                  pr.src = u;
+                });
+              }
+
+              curSceneIdx = 0;
+              autoCycleTimer = setInterval(() => {
+                if (activeWrap !== wrap) return cleanupHover();
+                setScrubScene(wrap, (curSceneIdx + 1) % 3);
+              }, 950);
+            }, 240);
+          }, { passive: true });
+
+          document.addEventListener('mousemove', e => {
+            if (!activeWrap || !activeWrap.classList.contains('scrubbing')) return;
+            if (!activeWrap.contains(e.target)) return cleanupHover();
+            const rect = activeWrap.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+            const targetIdx = Math.floor(ratio * 3);
+            if (targetIdx !== curSceneIdx) {
+              clearInterval(autoCycleTimer);
+              setScrubScene(activeWrap, targetIdx);
+            }
+          }, { passive: true });
+
+          document.addEventListener('mouseout', e => {
+            if (!activeWrap) return;
+            const rel = e.relatedTarget;
+            if (!rel || !activeWrap.contains(rel)) cleanupHover();
+          }, { passive: true });
+        }
+      }
+
+      cycleGridDensity() {
+        const order = ['standard', 'compact', 'spacious'];
+        const names = {
+          standard: 'Mật độ chuẩn (4 cột Retina)',
+          compact: 'Mật độ dày (5 cột quét nhanh)',
+          spacious: 'Mật độ thoáng (3 cột Cinema)'
+        };
+        const cur = order.indexOf(this.gridDensity || 'standard');
+        this.gridDensity = order[(cur + 1) % order.length];
+        document.body.dataset.density = this.gridDensity;
+        try { localStorage.setItem('yt_reup_v12_density', this.gridDensity); } catch (e) {}
+        this.toast(`Bố cục hiển thị: ${names[this.gridDensity]}`, 'info');
+        this.scheduleAutoCheck(80);
+      }
+
+      scrollToTopSmooth() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      animateAndSettleCards(nodes) {
+        if (!nodes || !nodes.length) return;
+        nodes.forEach((card, idx) => {
+          if (!card) return;
+          card.style.setProperty('--stagger', String(Math.min(idx, 11)));
+          card.classList.add('card-enter');
+          const img = card.querySelector('.thumb-img');
+          if (img && img.complete && img.naturalWidth > 0) img.classList.add('loaded');
+          const settle = () => {
+            card.classList.remove('card-enter');
+            card.classList.add('settled');
+          };
+          card.addEventListener('animationend', settle, { once: true });
+          setTimeout(settle, 680);
+        });
+      }
+
       appendFeedCards(videos) {
         const grid = document.getElementById('feedGrid');
         const frag = document.createDocumentFragment();
+        const addedNodes = [];
         videos.forEach(v => {
           if (this.feedIdSet.has(v.id)) return;
           this.feedIdSet.add(v.id);
@@ -6596,9 +6897,14 @@
           d.innerHTML = v.isPlaylistCard
             ? this.buildFeedPlaylistCardHTML(v)
             : this.buildVideoCardHTML(v, { isVault: false, isChannel: false });
-          frag.appendChild(d.firstElementChild);
+          const cardEl = d.firstElementChild;
+          if (cardEl) {
+            addedNodes.push(cardEl);
+            frag.appendChild(cardEl);
+          }
         });
         grid.appendChild(frag);
+        this.animateAndSettleCards(addedNodes);
         if (!videos[0]?.isDemo) this.schedulePersist();
       }
 
@@ -6626,8 +6932,8 @@
 
         return `
           <article class="yt-card" data-vid-card="${this.escAttr(v.id)}" data-vault="${isVault ? '1' : '0'}" data-ch="${isChannel ? '1' : '0'}" data-vel="${showVelocity ? '1' : '0'}" data-out="${opts.showOutlier ? '1' : '0'}" data-mq="${showMatchedQuery ? '1' : '0'}">
-            <div class="thumb-wrap" onclick="app.openWatchModal('${this.escJs(v.id)}')">
-              <img class="thumb-img ${st === 'skipped' ? 'dimmed' : ''}" src="${this.escAttr(thumbSrc)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" onerror="ytThumbFallback(this, '${this.escJs(v.id)}')">
+            <div class="thumb-wrap" data-vid-id="${this.escAttr(v.id)}" onclick="app.openWatchModal('${this.escJs(v.id)}')">
+              <img class="thumb-img fade-in ${String(thumbSrc).startsWith('data:') ? 'loaded' : ''} ${st === 'skipped' ? 'dimmed' : ''}" src="${this.escAttr(thumbSrc)}" data-orig-src="${this.escAttr(thumbSrc)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" onload="this.classList.add('loaded')" onerror="ytThumbFallback(this, '${this.escJs(v.id)}')">
               <div class="thumb-fallback">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
                 <span>Không tải được ảnh</span>

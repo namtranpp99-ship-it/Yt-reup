@@ -21,6 +21,7 @@ import threading
 import time
 import urllib.parse
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -69,6 +70,17 @@ def detect_capabilities():
         except Exception:
             pass
 
+    cpu_cores = os.cpu_count() or 4
+    cpu_model = platform.processor() or platform.machine()
+    if platform.system() == "Darwin":
+        try:
+             brand = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=2)
+             if brand.stdout.strip():
+                 cpu_model = brand.stdout.strip()
+        except Exception:
+            pass
+    parallel_workers = 3 if (hw_accel == "h264_videotoolbox" and cpu_cores >= 8) else (2 if cpu_cores >= 6 else 1)
+
     return {
         "ytdlp": bool(ytdlp),
         "ytdlpPath": ytdlp or "",
@@ -76,6 +88,8 @@ def detect_capabilities():
         "ffmpegPath": ffmpeg or "",
         "ffprobe": bool(ffprobe),
         "hwAccel": hw_accel,
+        "cpuModel": f"{cpu_model} ({cpu_cores} nhân)",
+        "parallelWorkers": parallel_workers,
         "hasAss": has_ass,
         "hasDrawtext": has_drawtext,
         "platform": platform.system(),
@@ -217,7 +231,7 @@ def run_download_playlist_worker(jid, pl_id, pl_title, urls):
     out_tmpl = str(dest_dir / "%(playlist_index)03d - %(title).70s [%(id)s].%(ext)s")
     fmt = "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best"
 
-    cmd = [ytdlp, "--newline", "--ignore-errors", "-f", fmt, "--merge-output-format", "mp4", "-o", out_tmpl]
+    cmd = [ytdlp, "--newline", "--ignore-errors", "--concurrent-fragments", "8", "-f", fmt, "--merge-output-format", "mp4", "-o", out_tmpl]
     if ffmpeg:
         cmd.extend(["--ffmpeg-location", str(Path(ffmpeg).parent)])
 
@@ -277,6 +291,8 @@ def run_download_source_worker(jid, url, vid_id, max_height=1080):
         ytdlp,
         "--no-playlist",
         "--newline",
+        "--concurrent-fragments",
+        "8",
         "-f",
         fmt,
         "--merge-output-format",
@@ -531,7 +547,12 @@ def run_render_batch_worker(jid, payload):
 
     try:
         total = len(clips)
-        for idx, clip in enumerate(clips, start=1):
+        workers = min(total, max(1, int(CAPS.get("parallelWorkers", 2))))
+        done_count = 0
+        done_lock = threading.Lock()
+
+        def render_one_clip(idx, clip):
+            nonlocal done_count
             c_title = str(clip.get("title") or f"Clip_{idx:02d}")
             st = max(0.0, float(clip.get("start", 0)))
             en = max(st + 5.0, float(clip.get("end", st + 65)))
@@ -542,14 +563,6 @@ def run_render_batch_worker(jid, payload):
             out_mp4 = RENDER_DIR / f"{base_name}.mp4"
             out_srt = RENDER_DIR / f"{base_name}.srt"
 
-            base_pct = int(12 + ((idx - 1) / total) * 84)
-            update_job(
-                jid,
-                progress=base_pct,
-                message=f"⚡ Đang xuất FFmpeg 9:16 Clip {idx}/{total}: \"{c_title[:32]}\" ({int(dur)}s)...",
-            )
-
-            # Decode optional RGBA Hook Banner PNG
             overlay_png_path = None
             ov_b64 = str(clip.get("overlayPngBase64") or "")
             if ov_b64:
@@ -558,7 +571,6 @@ def run_render_batch_worker(jid, payload):
                 overlay_png_path = job_tmp / f"ov_{idx}.png"
                 overlay_png_path.write_bytes(base64.b64decode(ov_b64))
 
-            # Decode optional timed RGBA Subtitle Sprites (max 60 cues per clip)
             sub_png_items = []
             raw_sprites = clip.get("subSprites") or []
             for s_i, sp in enumerate(raw_sprites[:60]):
@@ -576,12 +588,10 @@ def run_render_batch_worker(jid, payload):
                     "y": int(sp.get("y", 1300)),
                 })
 
-            # Save companion .srt file for CapCut / TikTok Studio if provided
             srt_text = str(clip.get("srtText") or "").strip()
             if srt_text:
                 out_srt.write_text(srt_text + "\n", encoding="utf-8")
 
-            # Build and execute FFmpeg command (try hardware encoder first, fallback to libx264)
             encoders_to_try = [CAPS["hwAccel"]] if CAPS["hwAccel"] == "libx264" else [CAPS["hwAccel"], "libx264"]
             rendered_ok = False
             last_err = ""
@@ -599,7 +609,6 @@ def run_render_batch_worker(jid, payload):
                     encoder=enc_name,
                 )
                 if not has_audio:
-                    # Strip -af and audio codec flags if source has zero audio tracks
                     clean_cmd = []
                     skip_next = False
                     for token in cmd:
@@ -608,7 +617,7 @@ def run_render_batch_worker(jid, payload):
                             continue
                         if token in ("-af", "-c:a", "-b:a") or token == "0:a?":
                             if token == "0:a?":
-                                clean_cmd.pop()  # remove preceding -map
+                                clean_cmd.pop()
                             else:
                                 skip_next = True
                             continue
@@ -622,10 +631,18 @@ def run_render_batch_worker(jid, payload):
                 last_err = (proc.stderr or "")[-450:]
 
             if not rendered_ok:
-                update_job(jid, status="error", error=f"FFmpeg lỗi ở clip #{idx}: {last_err}")
-                return
+                raise RuntimeError(f"FFmpeg lỗi ở clip #{idx}: {last_err}")
 
-            outputs.append({
+            with done_lock:
+                done_count += 1
+                pct = int(14 + (done_count / total) * 84)
+                update_job(
+                    jid,
+                    progress=pct,
+                    message=f"⚡ M4 Parallel ({workers} luồng): Xong {done_count}/{total} clip (\"{c_title[:28]}\")",
+                )
+
+            return {
                 "index": idx,
                 "title": c_title,
                 "fileName": out_mp4.name,
@@ -633,7 +650,15 @@ def run_render_batch_worker(jid, payload):
                 "srtPath": str(out_srt) if out_srt.exists() else "",
                 "sizeMB": round(out_mp4.stat().st_size / (1024 * 1024), 2),
                 "downloadUrl": f"http://127.0.0.1:{PORT}/api/media/render/{urllib.parse.quote(out_mp4.name)}",
-            })
+            }
+
+        update_job(jid, progress=14, message=f"⚡ Đang chạy {workers} luồng phần cứng ({CAPS['hwAccel']}) song song cho {total} clip...")
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(render_one_clip, idx, clip) for idx, clip in enumerate(clips, start=1)]
+            for f in as_completed(futs):
+                outputs.append(f.result())
+
+        outputs.sort(key=lambda x: x["index"])
 
         update_job(
             jid,
