@@ -507,19 +507,39 @@
     .perf-tbl th { background: var(--elevated); color: var(--muted); font-size: 11px; text-transform: uppercase; }
     .perf-tbl tr:hover td { background: rgba(255,255,255,0.02); }
 
-    /* Mobile Bottom Navigation (5 Core Workspaces) */
+    /* Mobile Bottom Navigation (6 Core Workspaces) */
     .mob-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: var(--mobnav-h);
       background: rgba(15, 15, 15, 0.97); backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50;
+      display: grid; grid-template-columns: repeat(6, 1fr); z-index: 50;
     }
     .mob-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 10px; font-weight: 600; color: var(--muted); position: relative;
+      gap: 2px; font-size: 9.5px; font-weight: 600; color: var(--muted); position: relative;
+      padding: 0 2px; white-space: nowrap; overflow: hidden;
     }
     .mob-btn.active { color: #fff; }
     .mob-btn.active svg { color: var(--red); }
+
+    /* Dedicated Playlist Hub Peek Drawer & Channel Pills */
+    .pl-peek-box {
+      margin: 6px 10px 4px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 179, 0, 0.28);
+      display: flex; flex-direction: column; gap: 6px; font-size: 11.5px;
+    }
+    .pl-peek-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 6px; border-radius: 7px; background: rgba(0, 0, 0, 0.35);
+    }
+    .pl-peek-row:hover { background: rgba(255, 255, 255, 0.06); }
+    .ch-quick-pill {
+      height: 27px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: #e5e7eb;
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; cursor: pointer;
+    }
+    .ch-quick-pill:hover { border-color: var(--amber); color: #fff; }
+    .ch-quick-pill.active { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: #fde68a; }
 
     /* Modals & Toasts */
     .modal-bg {
@@ -825,11 +845,15 @@
        ======================================================================= -->
   <div class="app-shell">
 
-    <!-- Desktop Sidebar Rail (6 Workspaces) -->
+    <!-- Desktop Sidebar Rail (7 Workspaces) -->
     <aside class="yt-rail">
       <button class="rail-btn active" id="rail-feed" onclick="app.switchTab('feed')">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
         <span>Trang chủ</span>
+      </button>
+      <button class="rail-btn" id="rail-playlists" onclick="app.switchTab('playlists')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h14M3 12h14M3 18h10"/><polygon points="16 14 22 17.5 16 21 16 14" fill="currentColor" stroke="none"/></svg>
+        <span>Playlist</span>
       </button>
       <button class="rail-btn" id="rail-radar" onclick="app.switchTab('radar')">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
@@ -939,6 +963,94 @@
         <div id="feedSentinel" class="feed-footer">
           <div id="feedSpinner" style="font-size:12px; color:var(--muted);">Cuộn xuống để tự động tải thêm video...</div>
           <button id="btnLoadMore" class="btn btn-dark" style="min-width:210px;" onclick="app.loadMoreFeed(true)">⬇️ Tải thêm video</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           WORKSPACE 1B: 📂 KHU SĂN & ĐỀ XUẤT PLAYLIST RIÊNG (REAL-TIME TASTE, MỚI, CỔ, NHIỀU VIEW & THEO KÊNH RIÊNG)
+           =================================================================== -->
+      <section id="tab-playlists" class="tab-panel hidden">
+        <!-- Topic Chip Bar for Playlists (Syncs Real-Time Taste + All Niche Topics + Custom Chips) -->
+        <div id="plHubChipBar" class="chip-bar no-sb"></div>
+
+        <!-- Mode Switcher: Hợp Gu / Nhiều View / Mới / Cổ / Kênh Nhỏ / Theo Kênh Riêng -->
+        <div class="quick-cmd-strip no-sb">
+          <div class="fmt-seg" title="Chọn chế độ săn Playlist">
+            <button id="plMode_recommend" class="fmt-btn all-fmt active" onclick="app.setPlHubMode('recommend')">✨ Đề xuất Hợp Gu</button>
+            <button id="plMode_views" class="fmt-btn pl-fmt" onclick="app.setPlHubMode('views')">🔥 Nhiều View</button>
+            <button id="plMode_new" class="fmt-btn" onclick="app.setPlHubMode('new')">🆕 Playlist Mới</button>
+            <button id="plMode_classic" class="fmt-btn" onclick="app.setPlHubMode('classic')">🏛️ Playlist Cổ</button>
+            <button id="plMode_small" class="fmt-btn" onclick="app.setPlHubMode('small')">💎 Kênh Nhỏ</button>
+            <button id="plMode_channel" class="fmt-btn" onclick="app.setPlHubMode('channel')">📺 Theo Kênh Riêng</button>
+          </div>
+          <select id="plHubSortSel" class="inp" style="width:auto; height:30px; padding:0 9px; font-size:11.5px; border-radius:999px;" onchange="app.resortRenderedPlaylists()">
+            <option value="personal">🎯 Sắp xếp: Hợp Gu &amp; Điểm Bộ</option>
+            <option value="views">🔥 View Tập Đầu Cao → Thấp</option>
+            <option value="estTotal">📈 Tổng View Ước Tính Cả Bộ</option>
+            <option value="count">📚 Nhiều Tập Nhất</option>
+            <option value="newest">🆕 Mới Tạo Nhất</option>
+            <option value="oldest">🏛️ Cổ Nhất (Kho Xưa)</option>
+          </select>
+          <select id="plHubMinSel" class="inp" style="width:auto; height:30px; padding:0 9px; font-size:11.5px; border-radius:999px;" onchange="app.resortRenderedPlaylists()">
+            <option value="0">📑 Mọi độ dài bộ</option>
+            <option value="5">≥ 5 tập</option>
+            <option value="15">≥ 15 tập</option>
+            <option value="30">≥ 30 tập (Kho lớn)</option>
+          </select>
+          <button class="cmd-pill" onclick="app.resetAndReloadPlHub(true)">🎲 Đổi mẻ Playlist</button>
+          <button class="cmd-pill" onclick="app.openTasteModal()">🧠 Hồ sơ Gu</button>
+        </div>
+
+        <!-- Dedicated Playlist Search + Per-Channel Playlist Extractor Box -->
+        <div style="margin:6px 12px 2px; padding:10px 12px; border-radius:12px; background:var(--surface); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:8px;">
+            <!-- Keyword / Niche Playlist Search -->
+            <div class="row-nowrap" style="gap:6px;">
+              <input id="plHubSearchInp" class="inp" style="height:34px; font-size:12.5px;" placeholder="🔍 Tìm riêng Playlist theo từ khóa / chủ đề (hoặc dán ?list=PL...)..." onkeydown="if(event.key==='Enter') app.runPlHubKeywordSearch()">
+              <button class="btn btn-sm btn-amber" style="height:34px; flex-shrink:0;" onclick="app.runPlHubKeywordSearch()">🔍 Tìm Bộ</button>
+              <button class="btn btn-sm btn-dark" style="height:34px; flex-shrink:0;" title="Ghim từ khóa này thành chủ đề trên thanh Chip" onclick="app.pinPlHubKeyword()">📌 Ghim</button>
+              <button id="btnPlClearKw" class="btn btn-sm btn-dark hidden" style="height:34px; flex-shrink:0;" onclick="app.clearPlHubKeyword()">✕</button>
+            </div>
+
+            <!-- Specific Channel Playlist Lookup (@handle, URL, UC...) -->
+            <div class="row-nowrap" style="gap:6px;">
+              <input id="plChannelInp" class="inp" style="height:34px; font-size:12.5px;" placeholder="📺 Playlist theo Kênh riêng: Nhập @handle, link kênh hoặc UC..." onkeydown="if(event.key==='Enter') app.loadPlaylistsForSpecificChannel()">
+              <button id="btnPlChannelGo" class="btn btn-sm btn-cyan" style="height:34px; flex-shrink:0;" onclick="app.loadPlaylistsForSpecificChannel()">📺 Mổ Kênh (1đ)</button>
+              <button id="btnPlChannelAllPages" class="btn btn-sm btn-amber hidden" style="height:34px; flex-shrink:0;" onclick="app.loadAllPlaylistsOfTargetChannel()">⚡ Lấy 100% Bộ</button>
+              <button id="btnPlChannelClear" class="btn btn-sm btn-dark hidden" style="height:34px; flex-shrink:0;" onclick="app.clearTargetPlaylistChannel()">✕ Bỏ kênh</button>
+            </div>
+          </div>
+
+          <!-- 1-Tap Quick Channel Strip (Saved Goldmine Channels, Taste Favorite Channels & Radar Channels) -->
+          <div class="row-nowrap no-sb" style="overflow-x:auto; gap:6px; padding-bottom:2px;">
+            <span style="font-size:11px; color:var(--muted); font-weight:700; flex-shrink:0;">📺 Kênh nhanh:</span>
+            <div id="plQuickChannelStrip" class="row-nowrap" style="gap:6px;"></div>
+          </div>
+        </div>
+
+        <!-- Real-Time Taste Notification Bar inside Playlist Hub -->
+        <div id="plTasteLiveBar" class="taste-live-bar hidden">
+          <span id="plTasteLiveText">✨ Đã học gu Playlist mới của bạn — bộ đệm đề xuất tiếp theo đã cập nhật!</span>
+          <div class="row">
+            <button class="btn btn-sm btn-cyan" onclick="app.applyPlHubRealtimeRefresh()">⚡ Cập nhật Playlist ngay</button>
+            <button class="btn btn-sm btn-dark" onclick="app.openTasteModal()">🧠 Hồ sơ gu</button>
+            <button class="btn btn-sm btn-dark" onclick="document.getElementById('plTasteLiveBar').classList.add('hidden')">✕</button>
+          </div>
+        </div>
+
+        <!-- Playlist Hub Status Strip -->
+        <div class="between" style="padding:6px 14px 2px; font-size:12px; color:var(--muted);">
+          <span id="plHubStatusText">📂 Đang sẵn sàng săn trọn bộ Playlist theo chủ đề &amp; sở thích...</span>
+          <span id="plHubCountText" class="mono" style="color:var(--amber);">0 playlist</span>
+        </div>
+
+        <!-- Playlist Grid -->
+        <div id="plHubGrid" class="yt-grid"></div>
+
+        <!-- Infinite Scroll Sentinel for Playlist Hub -->
+        <div id="plHubSentinel" class="feed-footer">
+          <div id="plHubSpinner" style="font-size:12px; color:var(--muted);">Cuộn xuống để tự động tải thêm Playlist mới...</div>
+          <button id="btnLoadMorePlHub" class="btn btn-dark" style="min-width:220px;" onclick="app.loadMorePlHub(true)">⬇️ Tải thêm Playlist</button>
         </div>
       </section>
 
@@ -1710,26 +1822,30 @@
        ======================================================================= -->
   <nav class="mob-nav">
     <button class="mob-btn active" id="mob-feed" onclick="app.switchTab('feed')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
       <span>Trang chủ</span>
     </button>
+    <button class="mob-btn" id="mob-playlists" onclick="app.switchTab('playlists')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h14M3 12h14M3 18h10"/><polygon points="16 14 22 17.5 16 21 16 14" fill="currentColor" stroke="none"/></svg>
+      <span>Playlist</span>
+    </button>
     <button class="mob-btn" id="mob-radar" onclick="app.switchTab('radar')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
       <span>Radar</span>
-      <span id="mobRadarBadge" class="nav-badge cyan hidden" style="top:3px; right:14px;">0</span>
+      <span id="mobRadarBadge" class="nav-badge cyan hidden" style="top:3px; right:10px;">0</span>
     </button>
     <button class="mob-btn" id="mob-keys" onclick="app.switchTab('keys')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <span>Săn Key</span>
     </button>
     <button class="mob-btn" id="mob-cut" onclick="app.switchTab('cut')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
       <span>Cắt 9:16</span>
     </button>
     <button class="mob-btn" id="mob-vault" onclick="app.switchTab('vault')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-      <span>Kho &amp; KPI</span>
-      <span id="mobVaultBadge" class="nav-badge" style="top:3px; right:12px;">0</span>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Kho</span>
+      <span id="mobVaultBadge" class="nav-badge" style="top:3px; right:8px;">0</span>
     </button>
   </nav>
 
@@ -2462,6 +2578,26 @@
         this.standalonePl = null;
         this.plMap = new Map();
 
+        // V12.6 Dedicated Playlist Hub runtime (Real-Time Taste, New, Classic, Views, Small-Ch & Channel Extractor)
+        this.plHubChip = 'REALTIME';
+        this.plHubMode = 'recommend';
+        this.plHubQuery = '';
+        this.plHubItems = [];
+        this.plHubBuffer = [];
+        this.plHubIdSet = new Set();
+        this.seenPlIds = new Set();
+        this.mutedPlIds = new Set();
+        this.plHubGen = 0;
+        this.plHubQueryIdx = 0;
+        this.plHubPageToken = '';
+        this.plHubBatchNo = 0;
+        this.isLoadingPlHub = false;
+        this.plHubPaused = false;
+        this.plHubEmptyStreak = 0;
+        this.plTargetChannel = null;
+        this.plPeekCache = new Map();
+        this.plOpenPeekSet = new Set();
+
         // Super Outlier Hunter, Opportunity Matrix, Key Miner, Studio 9:16 & Vault runtime
         this.keyMode = 'outlier';
         this.outlierTopic = 'ALL';
@@ -2525,6 +2661,8 @@
         this.updateQuotaUI();
         this.updateVaultBadge();
         this.renderChipBar();
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
         this.renderOutlierTopicBar();
         this.renderKeyBank();
         this.renderSettingsUI();
@@ -2766,69 +2904,230 @@
 
       makeDemoPlaylists(count = 8) {
         const kw = this.activeSearchQuery ? `[${this.activeSearchQuery}] ` : '';
+        const now = Date.now();
         const seeds = [
-          { id: 'PL_demo_full_1', title: `${kw}Full Police Bodycam & Interrogation Archive (Complete Series)`, count: 64, chId: 'UC_demo_bodycam', chName: 'Bodycam Raw US', accent: '#1d4ed8' },
-          { id: 'PL_demo_full_2', title: `${kw}Wildest Zoom Courtroom Hearings & Verdicts Compilation`, count: 48, chId: 'UC_demo_court', chName: 'Courtroom Cam Daily', accent: '#b45309' },
-          { id: 'PL_demo_full_3', title: `${kw}Abandoned Barn Finds & Full Rust Restoration Series`, count: 35, chId: 'UC_demo_restore', chName: 'Forged & Restored Lab', accent: '#047857' },
-          { id: 'PL_demo_full_4', title: `${kw}Viral Street Interviews & Social Experiments (#Shorts + Full)`, count: 92, chId: 'UC_demo_street', chName: 'Urban Truths & Interviews', accent: '#7e22ce' }
+          { id: 'PL_demo_full_1', topic: 'bodycam', title: `${kw}Full Police Bodycam & Interrogation Archive (Complete Series)`, count: 64, chId: 'UC_demo_bodycam', chName: 'Bodycam Raw US', subs: 842000, leadViews: 920000, ageDays: 14, accent: '#1d4ed8' },
+          { id: 'PL_demo_full_2', topic: 'court', title: `${kw}Wildest Zoom Courtroom Hearings & Verdicts Compilation`, count: 48, chId: 'UC_demo_court', chName: 'Courtroom Cam Daily', subs: 1200000, leadViews: 1340000, ageDays: 1120, accent: '#b45309' },
+          { id: 'PL_demo_full_3', topic: 'diy', title: `${kw}Abandoned Barn Finds & Full Rust Restoration Series`, count: 35, chId: 'UC_demo_out_3', chName: 'Rusty Barn Workshop', subs: 6400, leadViews: 540000, ageDays: 420, accent: '#047857' },
+          { id: 'PL_demo_full_4', topic: 'street', title: `${kw}Viral Street Interviews & Social Experiments (#Shorts + Full)`, count: 92, chId: 'UC_demo_street', chName: 'Urban Truths & Interviews', subs: 430000, leadViews: 780000, ageDays: 28, accent: '#7e22ce' },
+          { id: 'PL_demo_full_5', topic: 'rescue', title: `${kw}Backwoods Stray Dog & Wildlife Rescue Complete Log`, count: 29, chId: 'UC_demo_out_5', chName: 'Backwoods Trail Rescue', subs: 1850, leadViews: 310000, ageDays: 18, accent: '#9a3412' },
+          { id: 'PL_demo_full_6', topic: 'truecrime', title: `${kw}Unsolved Security Cam & Cold Case Files (2019–2023 Archive)`, count: 54, chId: 'UC_demo_out_6', chName: 'Night Shift Security Cam', subs: 14800, leadViews: 615000, ageDays: 1580, accent: '#312e81' },
+          { id: 'PL_demo_full_7', topic: 'experiment', title: `${kw}Extreme Garage Physics & High-Pressure Builds`, count: 22, chId: 'UC_demo_out_7', chName: 'Garage Physics Lab', subs: 7300, leadViews: 445000, ageDays: 820, accent: '#0f766e' },
+          { id: 'PL_demo_full_8', topic: 'podcast', title: `${kw}Untold Booth Confessions & Insider Stories Series`, count: 41, chId: 'UC_demo_out_8', chName: 'Untold Booth Stories', subs: 11200, leadViews: 390000, ageDays: 9, accent: '#831843' }
         ];
         const out = [];
         for (let i = 0; i < count; i++) {
           const s = seeds[(this.demoBatchNo * count + i) % seeds.length];
-          const num = (this.demoBatchNo - 1) * count + i + 1;
-          const p = {
+          const num = Math.max(1, (this.demoBatchNo - 1) * count + i + 1);
+          const epCnt = s.count + (i * 3);
+          const pubAt = new Date(now - s.ageDays * 86400000).toISOString();
+          const p = this.computePlaylistScore({
             id: `${s.id}_${num}`,
             isPlaylistCard: true,
+            topicId: s.topic,
             title: `${s.title} #${num}`,
-            count: s.count + (i * 3),
+            count: epCnt,
             channelId: s.chId,
             channelTitle: s.chName,
-            thumb: this.makeDemoThumbUrl(`📂 PLAYLIST • ${s.count + i * 3} TẬP`, s.title, s.accent),
-            clipScore: i < 2 ? 102 : 95,
-            personalScore: i < 2 ? 118 : 96,
+            subscriberCount: s.subs,
+            leadViews: s.leadViews + (i * 15000),
+            estTotalViews: Math.round((s.leadViews + i * 15000) * Math.min(epCnt, 22) * 0.6),
+            publishedAt: pubAt,
+            ageDays: s.ageDays,
+            createdYear: new Date(pubAt).getFullYear(),
+            isNewPl: s.ageDays <= 60,
+            isClassicPl: s.ageDays >= 365,
+            outlierRatio: s.subs > 0 ? parseFloat(((s.leadViews + i * 15000) / s.subs).toFixed(1)) : 0,
+            thumb: this.makeDemoThumbUrl(`📂 PLAYLIST • ${epCnt} TẬP`, s.title, s.accent),
             isDemo: true
-          };
+          });
+          if (i < 2) { p.clipScore = Math.max(p.clipScore || 0, 102); p.personalScore = Math.max(p.personalScore || 0, 118); }
           this.plMap.set(p.id, p);
           out.push(p);
         }
         return out;
       }
 
+      computePlaylistScore(p) {
+        if (!p) return p;
+        const now = Date.now();
+        const pubMs = p.publishedAt ? new Date(p.publishedAt).getTime() : 0;
+        const ageDays = pubMs > 0 ? Math.max(0.5, (now - pubMs) / 86400000) : (p.ageDays || 180);
+        p.ageDays = ageDays;
+        p.createdYear = pubMs > 0 ? new Date(pubMs).getFullYear() : (p.createdYear || 2024);
+        p.isNewPl = ageDays <= 60;
+        p.isClassicPl = ageDays >= 365;
+
+        const subs = p.subscriberCount || this.channelMap.get(p.channelId)?.subs || 0;
+        p.subscriberCount = subs;
+        const leadV = p.leadViews || 0;
+        p.outlierRatio = (subs > 0 && leadV > 0) ? parseFloat((leadV / subs).toFixed(1)) : (p.outlierRatio || 0);
+        if (!p.estTotalViews && leadV > 0) {
+          p.estTotalViews = Math.round(leadV * Math.max(1, Math.min(p.count || 8, 22)) * 0.6);
+        }
+
+        // Base quality score from episode depth + views + small-channel outlier
+        let base = 62;
+        if ((p.count || 0) >= 40) base += 14;
+        else if ((p.count || 0) >= 15) base += 10;
+        else if ((p.count || 0) >= 5) base += 5;
+
+        if (leadV >= 500000) base += 15;
+        else if (leadV >= 100000) base += 10;
+        else if (leadV >= 25000) base += 5;
+
+        if (subs > 0 && subs <= 50000 && p.outlierRatio >= 3) base += 12;
+        if (p.isSystemMaster) base += 16;
+        p.plScore = Math.min(100, Math.round(base));
+        p.clipScore = p.clipScore || p.plScore;
+
+        // Real-Time Taste Personalization (keywords + topic + channel affinity)
+        const hay = `${p.title || ''} ${p.matchedQuery || ''} ${p.channelTitle || ''}`.toLowerCase();
+        let kwScore = 0, bestTerm = '', bestTermW = 0;
+        for (const [term, entry] of Object.entries(this.tasteProfile?.keywords || {})) {
+          if (!term || !hay.includes(term)) continue;
+          const w = this.getDecayedWeight(entry, now);
+          kwScore += w;
+          if (w > bestTermW) { bestTermW = w; bestTerm = term; }
+        }
+        const topicId = p.topicId || this.inferVideoTopic(hay);
+        p.topicId = topicId;
+        const topicW = topicId && this.tasteProfile?.topics?.[topicId]
+          ? this.getDecayedWeight(this.tasteProfile.topics[topicId], now)
+          : 0;
+        const chW = p.channelId && this.tasteProfile?.channels?.[p.channelId]
+          ? this.getDecayedWeight(this.tasteProfile.channels[p.channelId], now)
+          : 0;
+
+        let modeBoost = 0;
+        if (this.plHubMode === 'new' && p.isNewPl) modeBoost += 18;
+        if (this.plHubMode === 'classic' && p.isClassicPl) modeBoost += 18;
+        if (this.plHubMode === 'views' && leadV > 0) modeBoost += Math.min(24, Math.log10(Math.max(10, leadV)) * 4);
+        if (this.plHubMode === 'small' && subs > 0 && subs <= 80000) modeBoost += 20;
+
+        p.personalScore = Math.round(p.plScore + kwScore * 3.2 + topicW * 2.0 + chW * 2.6 + modeBoost);
+
+        // Concise YouTube-style recommendation reason badge
+        if (p.isSystemMaster) {
+          p.tasteReason = { icon: '📺', text: 'Trọn bộ chính chủ của kênh', cls: 'taste' };
+        } else if (bestTermW >= 2.2 && bestTerm) {
+          p.tasteReason = { icon: '🎯', text: `Hợp gu: "${bestTerm.slice(0, 22)}"`, cls: 'taste' };
+        } else if (chW >= 2.5) {
+          p.tasteReason = { icon: '❤️', text: `Kênh hợp gu: ${(p.channelTitle || '').slice(0, 20)}`, cls: 'taste' };
+        } else if (subs > 0 && subs <= 50000 && p.outlierRatio >= 4) {
+          p.tasteReason = { icon: '💎', text: `Kênh nhỏ nổ ${p.outlierRatio}x Sub`, cls: 'gem' };
+        } else if (p.isClassicPl) {
+          p.tasteReason = { icon: '🏛️', text: `Kho cổ mỏ vàng (${p.createdYear})`, cls: 'hot' };
+        } else if (p.isNewPl) {
+          p.tasteReason = { icon: '🆕', text: `Series mới lập (${Math.max(1, Math.round(ageDays))} ngày)`, cls: 'taste' };
+        } else if (leadV >= 250000) {
+          p.tasteReason = { icon: '🔥', text: `Series hút view (${this.fmtNum(leadV)}/tập đầu)`, cls: 'hot' };
+        } else if (topicId) {
+          const tName = BUILTIN_TOPICS.find(t => t.id === topicId)?.label || topicId;
+          p.tasteReason = { icon: '📂', text: `Chủ đề: ${tName}`, cls: '' };
+        } else {
+          p.tasteReason = null;
+        }
+        return p;
+      }
+
       buildFeedPlaylistCardHTML(p) {
+        this.computePlaylistScore(p);
         const thumb = p.thumb || this.makeDemoThumbUrl(`📂 ${p.count || 0} TẬP`, p.title || 'Playlist', '#1e3a5f');
         const isSaved = this.vaultPlaylists.some(x => x.id === p.id);
+        const peekOpen = this.plOpenPeekSet.has(p.id);
+        const peekEps = this.plPeekCache.get(p.id) || [];
+        const chAv = p.channelAvatar || this.channelMap.get(p.channelId)?.avatar || '';
+        const chInitials = String(p.channelTitle || 'PL').slice(0, 2).toUpperCase();
+        const subsTxt = p.subscriberCount > 0
+          ? `<span style="color:${p.subscriberCount <= 50000 ? 'var(--green)' : 'var(--muted)'}; font-weight:700;">🌱 ${this.fmtNum(p.subscriberCount)} sub</span>`
+          : '';
+        const ageTxt = p.publishedAt
+          ? (p.isNewPl
+              ? `<span style="color:var(--cyan);">🆕 Mới ${Math.max(1, Math.round(p.ageDays))} ngày</span>`
+              : (p.isClassicPl ? `<span style="color:var(--amber);">🏛️ Kho cổ ${p.createdYear}</span>` : `<span>📅 ${p.createdYear}</span>`))
+          : '';
+        const viewLine = p.leadViews > 0
+          ? `👁️ Tập đầu: <strong style="color:#fff;">${this.fmtNum(p.leadViews)}</strong> view${p.estTotalViews > 0 ? ` • Ước tính bộ: <strong style="color:var(--green);">~${this.fmtNum(p.estTotalViews)}</strong>` : ''}`
+          : `📑 Trọn bộ ${p.count || '?'} video (quét đầy đủ 100% tập)`;
+
         return `
           <article class="yt-card pl-feed-card" data-pl-card="${this.escAttr(p.id)}">
             <div class="thumb-wrap" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')" style="border:1px solid rgba(255,179,0,0.45);">
-              <img class="thumb-img" src="${this.escAttr(thumb)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="ytThumbFallback(this, '')">
+              <img class="thumb-img" src="${this.escAttr(thumb)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="ytThumbFallback(this, '${this.escJs(p.leadVideoId || '')}')">
               <div class="thumb-fallback"><span>📂 Playlist</span></div>
               <div class="badge-tl">
+                <span class="score-pill hi">⚡ ${p.plScore || 90}</span>
                 <span class="out-pill" style="background:linear-gradient(135deg,#f59e0b,#d97706);">📂 PLAYLIST</span>
+                ${p.isNewPl ? `<span class="gem-pill" style="background:linear-gradient(135deg,#06b6d4,#2563eb);">🆕 MỚI</span>` : ''}
+                ${p.isClassicPl ? `<span class="out-pill" style="background:linear-gradient(135deg,#78350f,#b45309);">🏛️ CỔ ${p.createdYear}</span>` : ''}
+                ${(p.subscriberCount > 0 && p.subscriberCount <= 50000) ? `<span class="gem-pill">💎 KÊNH NHỎ</span>` : ''}
               </div>
-              <span class="pl-overlay-count">📑 ${p.count ? `${p.count} tập` : 'Xem trọn bộ'}</span>
+              <span class="pl-overlay-count">📑 ${p.count ? `${p.count} tập` : 'Trọn bộ'}${p.leadViews > 0 ? ` • 🔥 ${this.fmtNum(p.leadViews)}` : ''}</span>
             </div>
             <div class="yt-details">
               <div class="av-wrap" style="background:#78350f;" onclick="if('${this.escJs(p.channelId || '')}') app.openChannelView('${this.escJs(p.channelId || '')}')">
-                <span>📂</span>
+                ${chAv ? `<img src="${this.escAttr(chAv)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="ytAvatarFallback(this)">` : ''}
+                <span>${this.escHtml(chInitials)}</span>
               </div>
               <div class="yt-meta">
+                ${p.tasteReason ? `<div><span class="reason-pill ${p.tasteReason.cls || ''}">${p.tasteReason.icon} ${this.escHtml(p.tasteReason.text)}</span></div>` : ''}
                 <div class="yt-title clamp-2" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">${this.escHtml(p.title)}</div>
-                <div><span class="yt-ch-link truncate" onclick="if('${this.escJs(p.channelId || '')}') app.openChannelView('${this.escJs(p.channelId || '')}')">${this.escHtml(p.channelTitle || 'YouTube Channel')}</span></div>
-                <div class="yt-stats" style="color:var(--amber);">📑 Trọn bộ ${p.count || '?'} video (hỗ trợ tải đầy đủ 100% tập)</div>
+                <div class="row" style="gap:6px; margin-top:2px;">
+                  <span class="yt-ch-link truncate" onclick="if('${this.escJs(p.channelId || '')}') app.openChannelView('${this.escJs(p.channelId || '')}')">${this.escHtml(p.channelTitle || 'YouTube Channel')}</span>
+                  ${subsTxt}
+                  ${ageTxt}
+                </div>
+                <div class="yt-stats" style="color:#d4d4d8; margin-top:2px;">${viewLine}</div>
               </div>
             </div>
+            ${peekOpen ? `
+              <div class="pl-peek-box">
+                <div class="between" style="font-size:11px; color:var(--amber); font-weight:700;">
+                  <span>⚡ Xem nhanh ${peekEps.length} tập đầu trong bộ:</span>
+                  <button class="btn btn-sm btn-dark" style="padding:2px 7px; font-size:10px;" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">Mở tất cả ${p.count || ''} tập →</button>
+                </div>
+                ${peekEps.length ? peekEps.map((ep, idx) => `
+                  <div class="pl-peek-row">
+                    <div class="truncate" style="flex:1; min-width:0; cursor:pointer;" onclick="app.openWatchModal('${this.escJs(ep.id)}')">
+                      <span class="mono" style="color:var(--muted);">#${idx + 1}</span>
+                      <span style="color:${ep.isShort ? '#ff4d6d' : 'var(--cyan)'}; font-weight:700; margin:0 4px;">${ep.isShort ? '📱' : '🎬'} ${this.fmtDur(ep.durationSec)}</span>
+                      <strong style="color:#f3f4f6;">${this.escHtml(ep.title)}</strong>
+                    </div>
+                    <div class="row-nowrap" style="gap:4px;">
+                      <span class="mono" style="font-size:10.5px; color:var(--green);">${this.fmtNum(ep.viewCount || 0)}</span>
+                      <button class="btn btn-sm btn-red" style="padding:2px 6px; font-size:10px;" onclick="app.sendToCutStudio('${this.escJs(ep.id)}')">✂️</button>
+                    </div>
+                  </div>
+                `).join('') : '<div style="color:var(--muted);">⏳ Đang tải 5 tập đầu...</div>'}
+              </div>
+            ` : ''}
             <div class="act-strip no-sb">
-              <button class="act-pill saved" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">📂 Mở Đầy Đủ 100% Tập</button>
-              ${p.channelId ? `<button class="act-pill" onclick="app.openChannelView('${this.escJs(p.channelId)}')">📺 Kênh</button>` : ''}
-              <button class="act-pill" onclick="app.quickSavePlaylistCard('${this.escJs(p.id)}')">⭐ ${isSaved ? 'Đã lưu bộ' : 'Lưu Bộ'}</button>
+              <button class="act-pill saved" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">📂 Mở 100% Tập</button>
+              <button class="act-pill ${peekOpen ? 'active-st' : ''}" onclick="app.togglePlaylistPeek('${this.escJs(p.id)}')">⚡ ${peekOpen ? 'Thu gọn' : 'Xem thử 5 tập'}</button>
+              ${p.channelId ? `<button class="act-pill" title="Lấy toàn bộ các Playlist khác của riêng kênh này" onclick="app.openChannelPlaylistsInHub('${this.escJs(p.channelId)}', '${this.escJs(p.channelTitle || '')}')">📺 Bộ Cùng Kênh</button>` : ''}
+              <button class="act-pill ${isSaved ? 'saved' : ''}" onclick="app.quickSavePlaylistCard('${this.escJs(p.id)}')">⭐ ${isSaved ? 'Đã lưu' : 'Lưu Bộ'}</button>
+              <button class="act-pill" onclick="app.quickDownloadPlaylistCard('${this.escJs(p.id)}')">⬇️ Tải Bộ</button>
+              <button class="act-pill" title="Không hợp gu — giảm đề xuất dạng này" onclick="app.dislikePlaylistCard('${this.escJs(p.id)}')">👎</button>
             </div>
           </article>
         `;
       }
 
+      refreshSinglePlaylistCardDom(plId) {
+        const p = this.plMap.get(plId);
+        if (!p) return;
+        document.querySelectorAll(`[data-pl-card="${CSS.escape(plId)}"]`).forEach(el => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = this.buildFeedPlaylistCardHTML(p).trim();
+          if (wrap.firstElementChild) el.replaceWith(wrap.firstElementChild);
+        });
+      }
+
       quickSavePlaylistCard(plId) {
         const p = this.plMap.get(plId) || this.chPlaylists.find(x => x.id === plId);
         if (!p) return this.openStandalonePlaylist(plId);
+        this.recordSignal('save', { query: p.title, channelId: p.channelId, channelName: p.channelTitle, topicId: p.topicId, weight: 5 });
         if (!this.vaultPlaylists.some(x => x.id === p.id)) {
           this.vaultPlaylists.unshift({
             id: p.id,
@@ -2844,7 +3143,882 @@
           this.persist();
           this.scheduleCloudAutoSync();
         }
-        this.toast(`⭐ Đã lưu Playlist "${p.title}" vào Kho Vault!`, 'ok');
+        this.refreshSinglePlaylistCardDom(plId);
+        this.toast(`⭐ Đã lưu Playlist "${p.title}" vào Kho Vault & cập nhật Gu Real-Time!`, 'ok');
+      }
+
+      async quickDownloadPlaylistCard(plId) {
+        const p = this.plMap.get(plId) || this.vaultPlaylists.find(x => x.id === plId);
+        if (!p) return this.openStandalonePlaylist(plId);
+        this.recordSignal('downloaded', { query: p.title, channelId: p.channelId, channelName: p.channelTitle, weight: 5 });
+        const online = await this.probeBridge(true);
+        if (online && !String(plId).startsWith('PL_demo')) {
+          try {
+            const res = await fetch(`${this.bridgeUrl}/api/download_playlist`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ playlistId: plId, title: p.title || plId, urls: [] })
+            });
+            const j = await res.json();
+            if (j.ok) return this.toast(`⚡ Đã giao Trạm PC tải trọn bộ "${p.title}" về máy!`, 'ok');
+          } catch (e) {}
+        }
+        await this.openStandalonePlaylist(plId);
+        this.exportStandalonePlaylist();
+      }
+
+      dislikePlaylistCard(plId) {
+        const p = this.plMap.get(plId);
+        if (p) {
+          this.recordSignal('skipped', { query: p.title, channelId: p.channelId, channelName: p.channelTitle, weight: -4 });
+        }
+        this.mutedPlIds.add(plId);
+        this.plHubItems = this.plHubItems.filter(x => x.id !== plId);
+        this.feedItems = this.feedItems.filter(x => x.id !== plId);
+        document.querySelectorAll(`[data-pl-card="${CSS.escape(plId)}"]`).forEach(el => el.remove());
+        const cntEl = document.getElementById('plHubCountText');
+        if (cntEl) cntEl.textContent = `${this.plHubItems.length} playlist`;
+        this.toast('👎 Đã ẩn Playlist & giảm đề xuất chủ đề này trong Hồ sơ Gu!', 'info');
+      }
+
+      async togglePlaylistPeek(plId) {
+        const p = this.plMap.get(plId);
+        if (!p) return this.openStandalonePlaylist(plId);
+        if (this.plOpenPeekSet.has(plId)) {
+          this.plOpenPeekSet.delete(plId);
+          this.refreshSinglePlaylistCardDom(plId);
+          return;
+        }
+        this.plOpenPeekSet.add(plId);
+        this.recordSignal('play', { query: p.title, channelId: p.channelId, channelName: p.channelTitle, topicId: p.topicId, weight: 3 });
+        this.refreshSinglePlaylistCardDom(plId);
+
+        if (!this.plPeekCache.has(plId)) {
+          if (String(plId).startsWith('PL_demo') || (!this.ytKeys.length && this.demoMode)) {
+            const sample = [...this.makeDemoBatch(3, 0, 'long'), ...this.makeDemoBatch(2, 0, 'shorts')];
+            this.plPeekCache.set(plId, sample);
+            this.refreshSinglePlaylistCardDom(plId);
+            return;
+          }
+          try {
+            const d = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(plId)}&maxResults=5`, 1);
+            const ids = (d.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+            if (ids.length) {
+              const vData = await this.ytFetch(`videos?part=snippet,contentDetails,statistics&id=${ids.join(',')}`, 1);
+              const eps = await this.hydrateAndFilter(vData.items || [], MARKETS[this.country], true);
+              this.plPeekCache.set(plId, eps);
+            } else {
+              this.plPeekCache.set(plId, []);
+            }
+          } catch (e) {
+            this.plPeekCache.set(plId, []);
+          }
+          this.refreshSinglePlaylistCardDom(plId);
+        }
+      }
+
+      /* =====================================================================
+         V12.6 DEDICATED PLAYLIST HUB (TOPIC CHIPS + REAL-TIME TASTE + NEW / CLASSIC / VIEWS / CHANNEL)
+         ===================================================================== */
+      renderPlHubChipBar() {
+        const el = document.getElementById('plHubChipBar');
+        if (!el) return;
+        const learnedCnt = this.getTopTasteKeywords(10).length;
+        const chips = [
+          { id: 'REALTIME', label: learnedCnt ? `✨ Đề xuất Playlist Hợp Gu (${learnedCnt})` : '✨ Đề xuất Playlist Hợp Gu', rt: true },
+          { id: 'ALL', label: '🌐 Tất cả chủ đề' },
+          ...BUILTIN_TOPICS.map(t => ({ id: t.id, label: t.label })),
+          ...this.customChips.map(c => ({ id: c.id, label: `📌 ${c.label}`, custom: true }))
+        ];
+        el.innerHTML = chips.map(c => `
+          <button class="yt-chip ${c.rt ? 'rt-chip' : ''} ${this.plHubChip === c.id && !this.plHubQuery && !this.plTargetChannel ? 'active' : ''}" onclick="app.selectPlHubChip('${this.escJs(c.id)}')">
+            <span>${this.escHtml(c.label)}</span>
+            ${c.custom ? `<span class="chip-x" onclick="event.stopPropagation(); app.removeCustomChip('${this.escJs(c.id)}')">×</span>` : ''}
+          </button>
+        `).join('');
+      }
+
+      renderPlQuickChannelStrip() {
+        const box = document.getElementById('plQuickChannelStrip');
+        if (!box) return;
+        const seen = new Set();
+        const list = [];
+        const addCh = (id, name) => {
+          if (!id || !name || seen.has(id)) return;
+          if (this.ytKeys.length && String(id).startsWith('UC_demo')) return;
+          seen.add(id);
+          list.push({ id, name });
+        };
+
+        // 1. User's Vault Goldmine Channels + Radar Channels + Top Taste Channels
+        this.vaultChannels.forEach(c => addCh(c.id, c.name));
+        this.radarExtraChannels.forEach(c => addCh(c.id, c.name));
+        Object.entries(this.tasteProfile?.channels || {})
+          .filter(([, e]) => this.getDecayedWeight(e) >= 2)
+          .sort((a, b) => this.getDecayedWeight(b[1]) - this.getDecayedWeight(a[1]))
+          .slice(0, 6)
+          .forEach(([id, e]) => addCh(id, e.name || id));
+        (this.harvestedChannels[this.country] || []).slice(0, 6).forEach(c => addCh(c.id, c.name));
+
+        // 2. Demo Channels when in Demo mode or empty list
+        if (!list.length) {
+          Object.values(DEMO_CHANNELS).forEach(c => addCh(c.id, c.name));
+        }
+
+        box.innerHTML = list.slice(0, 12).map(c => `
+          <button class="ch-quick-pill ${this.plTargetChannel?.id === c.id ? 'active' : ''}" onclick="app.openChannelPlaylistsInHub('${this.escJs(c.id)}', '${this.escJs(c.name)}')">
+            <span>📺 ${this.escHtml(c.name)}</span>
+          </button>
+        `).join('');
+      }
+
+      selectPlHubChip(chipId) {
+        this.plHubChip = chipId;
+        this.plHubQuery = '';
+        this.plTargetChannel = null;
+        const sInp = document.getElementById('plHubSearchInp');
+        if (sInp) sInp.value = '';
+        document.getElementById('btnPlClearKw')?.classList.add('hidden');
+        document.getElementById('btnPlChannelClear')?.classList.add('hidden');
+        document.getElementById('btnPlChannelAllPages')?.classList.add('hidden');
+        document.getElementById('plTasteLiveBar')?.classList.add('hidden');
+        if (this.plHubMode === 'channel') this.syncPlModeButtons('recommend');
+        if (BUILTIN_TOPICS.some(t => t.id === chipId)) {
+          const found = BUILTIN_TOPICS.find(t => t.id === chipId);
+          this.recordSignal('chip', { topicId: chipId, query: found?.queries?.[0] || chipId, weight: 4 }, true);
+        }
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
+        return this.resetAndReloadPlHub(false);
+      }
+
+      syncPlModeButtons(mode) {
+        this.plHubMode = mode;
+        ['recommend', 'views', 'new', 'classic', 'small', 'channel'].forEach(m => {
+          document.getElementById(`plMode_${m}`)?.classList.toggle('active', m === mode);
+        });
+      }
+
+      async setPlHubMode(mode) {
+        this.syncPlModeButtons(mode);
+        const sortEl = document.getElementById('plHubSortSel');
+        if (sortEl) {
+          if (mode === 'views') sortEl.value = 'views';
+          else if (mode === 'new') sortEl.value = 'newest';
+          else if (mode === 'classic') sortEl.value = 'oldest';
+          else sortEl.value = 'personal';
+        }
+        if (mode === 'channel') {
+          const chInp = document.getElementById('plChannelInp');
+          if (chInp && chInp.value.trim()) {
+            return this.loadPlaylistsForSpecificChannel(chInp.value.trim());
+          }
+          // Auto-load first available channel so user immediately sees Channel Playlists in action!
+          const firstCh = this.vaultChannels[0] || this.radarExtraChannels[0] || (this.harvestedChannels[this.country] || [])[0] || Object.values(DEMO_CHANNELS)[0];
+          if (firstCh) {
+            if (chInp) chInp.value = firstCh.handle || firstCh.name || firstCh.id;
+            return this.openChannelPlaylistsInHub(firstCh.id, firstCh.name);
+          }
+          chInp?.focus();
+          return;
+        }
+        this.plTargetChannel = null;
+        document.getElementById('btnPlChannelClear')?.classList.add('hidden');
+        document.getElementById('btnPlChannelAllPages')?.classList.add('hidden');
+        this.renderPlQuickChannelStrip();
+        return this.resetAndReloadPlHub(false);
+      }
+
+      getPlHubQueries() {
+        const m = MARKETS[this.country];
+        let baseList = [];
+        if (this.plHubQuery) {
+          baseList = [this.plHubQuery, `${this.plHubQuery} full series`, `${this.plHubQuery} playlist`];
+        } else if (this.plHubChip === 'REALTIME') {
+          const topKws = this.getTopTasteKeywords(5).map(x => x.term);
+          const mix = [...BUILTIN_TOPICS, ...this.customChips]
+            .filter(t => this.allMixIds.has(t.id))
+            .map(t => t.queries?.[0])
+            .filter(Boolean);
+          baseList = topKws.length ? [...topKws, ...mix.slice(0, 4)] : (mix.length ? mix : BUILTIN_TOPICS.map(t => t.queries[0]));
+        } else if (this.plHubChip === 'ALL') {
+          baseList = [...BUILTIN_TOPICS, ...this.customChips].map(t => t.queries?.[0]).filter(Boolean);
+        } else {
+          const found = [...BUILTIN_TOPICS, ...this.customChips].find(t => t.id === this.plHubChip);
+          baseList = found?.queries?.length ? [...found.queries] : [m.seeds?.[0] || 'documentary series'];
+        }
+
+        // Tailor queries to Playlist Mode (New / Classic / High Views / Small Channel)
+        if (this.plHubMode === 'classic') {
+          return baseList.map(q => `${q} complete archive`);
+        }
+        if (this.plHubMode === 'views') {
+          return baseList.map(q => `${q} best episodes`);
+        }
+        if (this.plHubMode === 'small') {
+          return baseList.map(q => `${q} raw log`);
+        }
+        return baseList;
+      }
+
+      async hydratePlaylistBatch(rawPlaylists) {
+        if (!rawPlaylists || !rawPlaylists.length) return [];
+        const now = Date.now();
+        const chIds = [...new Set(rawPlaylists.map(p => p.snippet?.channelId).filter(Boolean))];
+        const missingChIds = chIds.filter(cid => {
+          const c = this.channelMap.get(cid);
+          return !c || !c.hydratedAt || (now - c.hydratedAt) > 4 * 3600000;
+        });
+
+        for (let i = 0; i < missingChIds.length; i += 50) {
+          try {
+            const cData = await this.ytFetch(`channels?part=snippet,statistics&id=${missingChIds.slice(i, i + 50).join(',')}`, 1);
+            (cData.items || []).forEach(c => {
+              this.registerChannel({
+                id: c.id,
+                name: c.snippet?.title || '',
+                avatar: c.snippet?.thumbnails?.default?.url || c.snippet?.thumbnails?.medium?.url || '',
+                subs: parseInt(c.statistics?.subscriberCount || 0, 10),
+                hydratedAt: now
+              });
+            });
+          } catch (e) {}
+        }
+
+        // Extract leadVideoId from each playlist thumbnail URL (0 extra playlistItems quota!) & batch-fetch real views in 1 single videos.list call!
+        const leadMap = new Map();
+        const vidIdsToFetch = [];
+        rawPlaylists.forEach(p => {
+          const tUrl = p.snippet?.thumbnails?.maxres?.url || p.snippet?.thumbnails?.high?.url || p.snippet?.thumbnails?.medium?.url || p.snippet?.thumbnails?.default?.url || '';
+          const mVid = tUrl.match(/\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\//);
+          if (mVid && mVid[1]) {
+            leadMap.set(p.id, mVid[1]);
+            if (!this.videoMap.has(mVid[1])) vidIdsToFetch.push(mVid[1]);
+          }
+        });
+
+        const uniqLeadIds = [...new Set(vidIdsToFetch)];
+        const leadStats = new Map();
+        for (let i = 0; i < uniqLeadIds.length; i += 50) {
+          try {
+            const vData = await this.ytFetch(`videos?part=statistics&id=${uniqLeadIds.slice(i, i + 50).join(',')}`, 1);
+            (vData.items || []).forEach(v => {
+              leadStats.set(v.id, parseInt(v.statistics?.viewCount || 0, 10));
+            });
+          } catch (e) {}
+        }
+
+        const mutedChSet = new Set(this.mutedChannels.map(c => c.id));
+        const out = [];
+        for (const p of rawPlaylists) {
+          if (!p?.id || this.mutedPlIds.has(p.id)) continue;
+          const chId = p.snippet?.channelId || '';
+          if (chId && mutedChSet.has(chId)) continue;
+          const chInfo = this.channelMap.get(chId) || {};
+          const leadVid = leadMap.get(p.id) || '';
+          const leadViews = leadVid
+            ? (leadStats.get(leadVid) ?? (this.videoMap.get(leadVid)?.viewCount || 0))
+            : 0;
+          const count = p.contentDetails?.itemCount || 0;
+          const thumb = p.snippet?.thumbnails?.high?.url || p.snippet?.thumbnails?.medium?.url || p.snippet?.thumbnails?.default?.url || (leadVid ? `https://i.ytimg.com/vi/${leadVid}/hqdefault.jpg` : '');
+
+          const plObj = this.computePlaylistScore({
+            id: p.id,
+            isPlaylistCard: true,
+            title: p.snippet?.title || 'Untitled Playlist',
+            description: p.snippet?.description || '',
+            count,
+            channelId: chId,
+            channelTitle: p.snippet?.channelTitle || chInfo.name || 'YouTube Channel',
+            channelAvatar: chInfo.avatar || '',
+            subscriberCount: chInfo.subs || 0,
+            publishedAt: p.snippet?.publishedAt || '',
+            leadVideoId: leadVid,
+            leadViews,
+            thumb,
+            matchedQuery: p._matchedQuery || ''
+          });
+          this.plMap.set(plObj.id, plObj);
+          if (chId) this.harvestChannelForZeroSearch({ id: chId, name: plObj.channelTitle, subs: plObj.subscriberCount }, this.country);
+          out.push(plObj);
+        }
+        return out;
+      }
+
+      makeDemoPlHubBatch(count = 12) {
+        this.plHubBatchNo++;
+        const now = Date.now();
+        const kwPrefix = this.plHubQuery ? `[${this.plHubQuery}] ` : '';
+        const catalog = [
+          { topic: 'bodycam', title: 'Full Uncut Police Bodycam & Highway Pursuits Series', count: 68, chId: 'UC_demo_bodycam', chName: 'Bodycam Raw US', subs: 842000, views: 1280000, age: 12, acc: '#1d4ed8' },
+          { topic: 'bodycam', title: 'Small-Town Dashcam Traffic Stops Gone Sideways (Archive)', count: 27, chId: 'UC_demo_out_1', chName: 'Midwest Dash & Patrol Raw', subs: 2850, views: 410000, age: 24, acc: '#7c2d12' },
+          { topic: 'court', title: 'Classic Courtroom Sentencing & Judge Moments (2019–2022)', count: 84, chId: 'UC_demo_court', chName: 'Courtroom Cam Daily', subs: 1200000, views: 1650000, age: 1420, acc: '#b45309' },
+          { topic: 'court', title: 'Zoom Hearing Twists & Forged Evidence Docket', count: 31, chId: 'UC_demo_out_2', chName: 'County Zoom Docket Archive', subs: 4100, views: 520000, age: 19, acc: '#1e3a8a' },
+          { topic: 'diy', title: 'Complete 1960s Barn Find Engines & Tool Restorations', count: 44, chId: 'UC_demo_out_3', chName: 'Rusty Barn Workshop', subs: 6400, views: 690000, age: 960, acc: '#047857' },
+          { topic: 'street', title: 'Viral Sidewalk Loyalty Tests & Public Interviews', count: 95, chId: 'UC_demo_street', chName: 'Urban Truths & Interviews', subs: 430000, views: 880000, age: 35, acc: '#7e22ce' },
+          { topic: 'rescue', title: 'Abandoned Shepherd & Winter Forest Rescue Missions', count: 23, chId: 'UC_demo_out_5', chName: 'Backwoods Trail Rescue', subs: 1850, views: 365000, age: 8, acc: '#9a3412' },
+          { topic: 'truecrime', title: 'Cold Case Warehouse CCTV & Night Shift Mysteries (2020)', count: 52, chId: 'UC_demo_out_6', chName: 'Night Shift Security Cam', subs: 14800, views: 740000, age: 1680, acc: '#312e81' },
+          { topic: 'experiment', title: 'Homemade High-Pressure & Backyard Physics Builds', count: 19, chId: 'UC_demo_out_7', chName: 'Garage Physics Lab', subs: 7300, views: 485000, age: 540, acc: '#0f766e' },
+          { topic: 'podcast', title: 'Retired Detective & Repo Agent Untold Stories', count: 38, chId: 'UC_demo_out_8', chName: 'Untold Booth Stories', subs: 11200, views: 430000, age: 15, acc: '#831843' }
+        ];
+
+        let filteredSeeds = catalog;
+        if (this.plHubChip !== 'REALTIME' && this.plHubChip !== 'ALL' && BUILTIN_TOPICS.some(t => t.id === this.plHubChip)) {
+          const match = catalog.filter(s => s.topic === this.plHubChip);
+          if (match.length) filteredSeeds = match;
+        }
+        if (this.plHubMode === 'new') {
+          filteredSeeds = filteredSeeds.map(s => ({ ...s, age: Math.min(s.age, 28) }));
+        } else if (this.plHubMode === 'classic') {
+          filteredSeeds = filteredSeeds.map(s => ({ ...s, age: Math.max(s.age, 850) }));
+        } else if (this.plHubMode === 'small') {
+          const sm = filteredSeeds.filter(s => s.subs <= 50000);
+          if (sm.length) filteredSeeds = sm;
+        }
+
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const s = filteredSeeds[(this.plHubBatchNo * count + i) % filteredSeeds.length];
+          const seq = (this.plHubBatchNo - 1) * count + i + 1;
+          const epCnt = s.count + (i % 5) * 4;
+          const pubIso = new Date(now - (s.age + i * 2) * 86400000).toISOString();
+          const p = this.computePlaylistScore({
+            id: `PL_demo_hub_${this.country}_${this.plHubMode}_${seq}`,
+            isPlaylistCard: true,
+            topicId: s.topic,
+            title: `${kwPrefix}${s.title} • Vol.${seq}`,
+            count: epCnt,
+            channelId: s.chId,
+            channelTitle: s.chName,
+            subscriberCount: s.subs,
+            leadViews: s.views + i * 18000,
+            publishedAt: pubIso,
+            thumb: this.makeDemoThumbUrl(`📂 ${epCnt} TẬP • ${this.fmtNum(s.views)} VIEW`, `${kwPrefix}${s.title}`, s.acc),
+            matchedQuery: this.plHubQuery || s.topic,
+            isDemo: true
+          });
+          this.plMap.set(p.id, p);
+          out.push(p);
+        }
+        return out;
+      }
+
+      reRankPlHubBuffer() {
+        if (!Array.isArray(this.plHubBuffer) || !this.plHubBuffer.length) return;
+        this.plHubBuffer.forEach(p => this.computePlaylistScore(p));
+        this.plHubBuffer.sort((a, b) => (b.personalScore || 0) - (a.personalScore || 0));
+      }
+
+      applyPlHubRealtimeRefresh() {
+        document.getElementById('plTasteLiveBar')?.classList.add('hidden');
+        this.plHubChip = 'REALTIME';
+        this.syncPlModeButtons('recommend');
+        this.renderPlHubChipBar();
+        return this.resetAndReloadPlHub(false);
+      }
+
+      resetAndReloadPlHub(shuffle = false) {
+        this.plHubGen = (this.plHubGen || 0) + 1;
+        this.isLoadingPlHub = false;
+        this.plHubPaused = false;
+        this.plHubEmptyStreak = 0;
+        this.plHubItems = [];
+        this.plHubBuffer = [];
+        this.plHubIdSet = new Set();
+        this.plHubQueryIdx = shuffle ? Math.floor(Math.random() * 5) : 0;
+        this.plHubPageToken = '';
+        if (!shuffle) this.plHubBatchNo = 0;
+        const grid = document.getElementById('plHubGrid');
+        if (grid) grid.innerHTML = '';
+        const cnt = document.getElementById('plHubCountText');
+        if (cnt) cnt.textContent = '0 playlist';
+        return this.loadMorePlHub(false);
+      }
+
+      async loadMorePlHub(manual = false) {
+        if (manual) { this.plHubPaused = false; this.plHubEmptyStreak = 0; }
+        if (this.isLoadingPlHub) return;
+
+        // If viewing a specific channel's playlists and it has more pages, load next channel page!
+        if (this.plTargetChannel) {
+          if (this.plTargetChannel.nextPageToken) {
+            return this.fetchNextTargetChannelPlaylistsPage();
+          }
+          const btn = document.getElementById('btnLoadMorePlHub');
+          const sp = document.getElementById('plHubSpinner');
+          if (sp) sp.textContent = `✅ Đã hiển thị đầy đủ toàn bộ ${this.plHubItems.length} Playlist của kênh "${this.plTargetChannel.name}".`;
+          if (btn) btn.textContent = '✅ Đã đủ 100% bộ của kênh';
+          return;
+        }
+
+        const gen = this.plHubGen;
+        const q0 = this.quota;
+        this.isLoadingPlHub = true;
+        const btn = document.getElementById('btnLoadMorePlHub');
+        const spin = document.getElementById('plHubSpinner');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang săn Playlist...'; }
+        if (spin) spin.textContent = 'Đang tìm & chấm điểm các bộ Playlist chất lượng cao...';
+
+        try {
+          if (this.plHubBuffer.length < 12) {
+            if (!this.ytKeys.length) {
+              this.demoMode = true;
+              this.plHubBuffer.push(...this.makeDemoPlHubBatch(12));
+            } else {
+              await this.fetchPlHubIntoBuffer(gen);
+            }
+          }
+          if (gen !== this.plHubGen) return;
+
+          this.reRankPlHubBuffer();
+          const batch = this.plHubBuffer.splice(0, 12);
+          batch.forEach(p => {
+            if (!this.plHubIdSet.has(p.id)) {
+              this.plHubIdSet.add(p.id);
+              this.seenPlIds.add(p.id);
+              this.plHubItems.push(p);
+            }
+          });
+          this.resortRenderedPlaylists();
+
+          const m = MARKETS[this.country];
+          const modeNames = {
+            recommend: '✨ Đề xuất Hợp Gu',
+            views: '🔥 Nhiều View',
+            new: '🆕 Playlist Mới',
+            classic: '🏛️ Playlist Cổ',
+            small: '💎 Kênh Nhỏ',
+            channel: '📺 Theo Kênh'
+          };
+          const qDelta = this.ytKeys.length ? ` • Lượt này +${this.quota - q0}đ` : ' • Demo V12.6';
+          document.getElementById('plHubStatusText').textContent =
+            `${m.flag} ${m.name} • ${modeNames[this.plHubMode] || '📂 Playlist'}${this.plHubQuery ? ` • Tìm: "${this.plHubQuery}"` : ''}${qDelta}`;
+
+          if (batch.length > 0) {
+            this.plHubEmptyStreak = 0;
+            if (spin) spin.textContent = 'Cuộn xuống để tự động tải thêm các bộ Playlist mới...';
+            if (btn) btn.textContent = '⬇️ Tải thêm Playlist';
+          } else {
+            this.plHubEmptyStreak++;
+            if (this.plHubEmptyStreak >= 3) this.plHubPaused = true;
+            if (spin) spin.textContent = 'Đã quét hết nhánh hiện tại — bấm nút dưới để xoay nhánh chủ đề mới.';
+            if (btn) btn.textContent = '↻ Xoay mẻ Playlist mới';
+          }
+        } catch (err) {
+          this.toast(`Lỗi tải Playlist: ${err.message}`, 'err');
+        } finally {
+          if (gen === this.plHubGen) {
+            this.isLoadingPlHub = false;
+            if (btn) btn.disabled = false;
+          }
+        }
+      }
+
+      async fetchPlHubIntoBuffer(gen) {
+        const m = MARKETS[this.country];
+        const bufIds = new Set(this.plHubBuffer.map(x => x.id));
+
+        // 1. Cheap 1-Quota Real-Time Channel Pre-Pass: pull Playlists from user's favorite / Goldmine channels first!
+        if (this.plHubMode === 'recommend' && !this.plHubQuery && this.plHubChip === 'REALTIME' && this.plHubItems.length === 0) {
+          const favChs = this.getZeroSearchChannelQueue(m.code).slice(0, 2);
+          const rawPre = [];
+          for (const ch of favChs) {
+            try {
+              const d = await this.ytFetch(`playlists?part=snippet,contentDetails&channelId=${encodeURIComponent(ch.id)}&maxResults=8`, 1);
+              (d.items || []).forEach(it => {
+                if (!this.plHubIdSet.has(it.id) && !bufIds.has(it.id)) rawPre.push({ ...it, _matchedQuery: ch.name });
+              });
+            } catch (e) {}
+          }
+          if (rawPre.length) {
+            const hydPre = await this.hydratePlaylistBatch(rawPre);
+            if (gen !== this.plHubGen) return;
+            hydPre.forEach(p => { bufIds.add(p.id); this.plHubBuffer.push(p); });
+          }
+        }
+
+        // 2. Active Search Queries for Playlists (supports New, Classic, Most Viewed, Small-Ch & Topic!)
+        if (!this.quotaSaverMode && this.hasSearchQuotaAvailable()) {
+          const queries = this.getPlHubQueries();
+          const q = queries[this.plHubQueryIdx % Math.max(1, queries.length)] || 'documentary series';
+          const ptParam = this.plHubPageToken ? `&pageToken=${encodeURIComponent(this.plHubPageToken)}` : '';
+          const order = this.plHubMode === 'views' ? 'viewCount' : (this.plHubMode === 'new' ? 'date' : 'relevance');
+          let dateFilter = '';
+          if (this.plHubMode === 'new') {
+            dateFilter = `&publishedAfter=${encodeURIComponent(new Date(Date.now() - 120 * 86400000).toISOString())}`;
+          } else if (this.plHubMode === 'classic') {
+            dateFilter = `&publishedBefore=${encodeURIComponent(new Date(Date.now() - 400 * 86400000).toISOString())}`;
+          }
+
+          try {
+            const sData = await this.ytFetch(
+              `search?part=snippet&type=playlist&order=${order}&regionCode=${m.code}&relevanceLanguage=${m.lang}&maxResults=28&q=${encodeURIComponent(q)}${dateFilter}${ptParam}`,
+              100
+            );
+            if (gen !== this.plHubGen) return;
+            if (sData.nextPageToken) {
+              this.plHubPageToken = sData.nextPageToken;
+            } else {
+              this.plHubPageToken = '';
+              this.plHubQueryIdx++;
+            }
+
+            const plIds = (sData.items || [])
+              .map(i => i.id?.playlistId)
+              .filter(Boolean)
+              .filter(id => !this.plHubIdSet.has(id) && !bufIds.has(id));
+
+            if (plIds.length) {
+              const pData = await this.ytFetch(`playlists?part=snippet,contentDetails&id=${plIds.slice(0, 50).join(',')}`, 1);
+              if (gen !== this.plHubGen) return;
+              const tagged = (pData.items || []).map(it => ({ ...it, _matchedQuery: q }));
+              const hydrated = await this.hydratePlaylistBatch(tagged);
+              if (gen !== this.plHubGen) return;
+              const filteredHyd = this.plHubMode === 'small'
+                ? hydrated.filter(p => !p.subscriberCount || p.subscriberCount <= 120000)
+                : hydrated;
+              this.plHubBuffer.push(...(filteredHyd.length ? filteredHyd : hydrated));
+              return;
+            }
+          } catch (sErr) {
+            if (!sErr.isSearchQuota) throw sErr;
+          }
+        }
+
+        // 3. Zero-Search Fallback for Playlist Hub (1 quota per channel via playlists?channelId=...)
+        let chQueue = this.getZeroSearchChannelQueue(m.code);
+        if (!chQueue.length) {
+          try {
+            const seedPop = await this.ytFetch(`videos?part=snippet&chart=mostPopular&regionCode=${m.code}&maxResults=25`, 1);
+            (seedPop.items || []).forEach(it => {
+              if (it.snippet?.channelId) this.harvestChannelForZeroSearch({ id: it.snippet.channelId, name: it.snippet.channelTitle || '', subs: 0 }, m.code);
+            });
+            chQueue = this.getZeroSearchChannelQueue(m.code);
+          } catch (e) {}
+        }
+
+        const rawZs = [];
+        for (let k = 0; k < 4 && chQueue.length > 0; k++) {
+          const ch = chQueue[(this.plHubZeroIdx++) % chQueue.length];
+          try {
+            const d = await this.ytFetch(`playlists?part=snippet,contentDetails&channelId=${encodeURIComponent(ch.id)}&maxResults=18`, 1);
+            (d.items || []).forEach(it => {
+              if (!this.plHubIdSet.has(it.id) && !bufIds.has(it.id)) rawZs.push({ ...it, _matchedQuery: ch.name });
+            });
+          } catch (e) {}
+        }
+        if (rawZs.length) {
+          const hydZs = await this.hydratePlaylistBatch(rawZs);
+          if (gen !== this.plHubGen) return;
+          this.plHubBuffer.push(...hydZs);
+        }
+      }
+
+      resortRenderedPlaylists() {
+        const sort = document.getElementById('plHubSortSel')?.value || 'personal';
+        const minEps = parseInt(document.getElementById('plHubMinSel')?.value || '0', 10) || 0;
+        const list = this.plHubItems.filter(p => !this.mutedPlIds.has(p.id) && (p.isSystemMaster || (p.count || 0) >= minEps));
+
+        list.sort((a, b) => {
+          if (a.isSystemMaster !== b.isSystemMaster) return a.isSystemMaster ? -1 : 1;
+          if (sort === 'views') return (b.leadViews || 0) - (a.leadViews || 0);
+          if (sort === 'estTotal') return (b.estTotalViews || 0) - (a.estTotalViews || 0);
+          if (sort === 'count') return (b.count || 0) - (a.count || 0);
+          if (sort === 'newest') return new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
+          if (sort === 'oldest') return new Date(a.publishedAt || '2099-01-01') - new Date(b.publishedAt || '2099-01-01');
+          return (b.personalScore || 0) - (a.personalScore || 0);
+        });
+
+        const grid = document.getElementById('plHubGrid');
+        const cnt = document.getElementById('plHubCountText');
+        if (cnt) cnt.textContent = `${list.length} playlist`;
+        if (!grid) return;
+
+        if (!list.length) {
+          grid.innerHTML = `<div class="card-box" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:26px;">Không có Playlist nào khớp ngưỡng ≥ ${minEps} tập — hãy giảm bộ lọc số tập hoặc bấm "🎲 Đổi mẻ Playlist".</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(p => this.buildFeedPlaylistCardHTML(p)).join('');
+      }
+
+      async runPlHubKeywordSearch(overrideKw = null) {
+        const inp = document.getElementById('plHubSearchInp');
+        const raw = (overrideKw !== null ? String(overrideKw) : (inp?.value || '')).trim();
+        if (!raw) return this.toast('Hãy nhập từ khóa chủ đề hoặc dán link Playlist!', 'err');
+        if (inp) inp.value = raw;
+
+        // Direct Playlist URL / ID -> open 100% Standalone Playlist Inspector immediately
+        const plUrlM = raw.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+        const barePlM = raw.match(/^((?:PL|OLAK5uy_|UUSH|UULF|UU)[A-Za-z0-9_-]{10,})$/);
+        if (barePlM) return this.openStandalonePlaylist(barePlM[1]);
+        if (plUrlM) return this.openStandalonePlaylist(plUrlM[1]);
+
+        // Channel handle or UC ID typed into keyword box -> route to Channel Playlist Extractor!
+        if (/^(?:https?:\/\/(?:www\.)?youtube\.com\/@|@)[A-Za-z0-9_.-]+/.test(raw) || /^UC[A-Za-z0-9_-]{22}$/.test(raw)) {
+          document.getElementById('plChannelInp').value = raw;
+          return this.loadPlaylistsForSpecificChannel(raw);
+        }
+
+        this.plTargetChannel = null;
+        this.plHubQuery = raw;
+        document.getElementById('btnPlClearKw')?.classList.remove('hidden');
+        document.getElementById('btnPlChannelClear')?.classList.add('hidden');
+        document.getElementById('btnPlChannelAllPages')?.classList.add('hidden');
+        if (this.plHubMode === 'channel') this.syncPlModeButtons('recommend');
+        this.recordSignal('search', { query: raw, weight: 4 });
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
+        return this.resetAndReloadPlHub(false);
+      }
+
+      pinPlHubKeyword() {
+        const raw = (document.getElementById('plHubSearchInp')?.value || this.plHubQuery || '').trim();
+        if (!raw) return this.toast('Hãy nhập từ khóa chủ đề Playlist trước khi ghim!', 'err');
+        this.pinKeywordToHome(raw, false);
+        const added = this.customChips.find(c => c.label.toLowerCase() === raw.toLowerCase());
+        if (added) this.selectPlHubChip(added.id);
+      }
+
+      clearPlHubKeyword() {
+        this.plHubQuery = '';
+        const inp = document.getElementById('plHubSearchInp');
+        if (inp) inp.value = '';
+        document.getElementById('btnPlClearKw')?.classList.add('hidden');
+        this.renderPlHubChipBar();
+        return this.resetAndReloadPlHub(false);
+      }
+
+      /* ---------- PER-CHANNEL PLAYLIST EXTRACTOR (1 QUOTA / 50 PLAYLISTS + UU + UUSH!) ---------- */
+      openChannelPlaylistsInHub(channelId, channelName = '') {
+        if (!channelId) return;
+        if (this.activeTab !== 'playlists') this.switchTab('playlists');
+        const inp = document.getElementById('plChannelInp');
+        if (inp) inp.value = channelName || channelId;
+        return this.loadPlaylistsForSpecificChannel(channelId, channelName);
+      }
+
+      async loadPlaylistsForSpecificChannel(overrideInput = null, knownName = '') {
+        const raw = (overrideInput !== null ? String(overrideInput) : (document.getElementById('plChannelInp')?.value || '')).trim();
+        if (!raw) return this.toast('Hãy nhập @handle, dán link kênh hoặc chọn 1 kênh bên dưới!', 'err');
+
+        this.syncPlModeButtons('channel');
+        this.plHubQuery = '';
+        document.getElementById('btnPlClearKw')?.classList.add('hidden');
+        const btn = document.getElementById('btnPlChannelGo');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang mổ kênh...'; }
+
+        try {
+          let chId = '';
+          const ucM = raw.match(/(?:youtube\.com\/channel\/|^)(UC[A-Za-z0-9_-]{22})\b/);
+          const demoM = raw.match(/^(UC_demo_[A-Za-z0-9_]+)$/);
+          const hM = raw.match(/(?:youtube\.com\/|^)(@[A-Za-z0-9_.-]{2,40})\b/);
+
+          if (ucM) chId = ucM[1];
+          else if (demoM) chId = demoM[1];
+          else if (hM) chId = await this.resolveChannelHandleToId(hM[1]);
+          else if (!this.ytKeys.length) {
+            const matchDemo = Object.values(DEMO_CHANNELS).find(c => c.name.toLowerCase().includes(raw.toLowerCase()) || c.handle.toLowerCase().includes(raw.toLowerCase()));
+            chId = (matchDemo || Object.values(DEMO_CHANNELS)[0]).id;
+          } else if (this.hasSearchQuotaAvailable()) {
+            const s = await this.ytFetch(`search?part=snippet&type=channel&q=${encodeURIComponent(raw)}&maxResults=1`, 100);
+            chId = s.items?.[0]?.id?.channelId || '';
+          }
+
+          if (!chId) {
+            this.toast(`Không tìm thấy kênh "${raw}" — hãy thử dán @handle hoặc mã UC...`, 'err');
+            return;
+          }
+
+          let chName = knownName || this.channelMap.get(chId)?.name || raw;
+          let chSubs = this.channelMap.get(chId)?.subs || 0;
+          let chVidCount = 120;
+          let chThumb = this.channelMap.get(chId)?.avatar || '';
+
+          if (String(chId).startsWith('UC_demo') || !this.ytKeys.length) {
+            const dc = DEMO_CHANNELS[chId] || Object.values(DEMO_CHANNELS)[0];
+            chId = dc.id;
+            chName = dc.name;
+            chSubs = dc.subs;
+            chVidCount = dc.videoCount || 180;
+            this.plTargetChannel = { id: chId, name: chName, subs: chSubs, nextPageToken: '' };
+            this.recordSignal('channel', { channelId: chId, channelName: chName, weight: 4 });
+
+            const masterUploads = this.computePlaylistScore({
+              id: 'UU' + chId.slice(2),
+              isPlaylistCard: true,
+              isSystemMaster: true,
+              title: `🎬 Toàn Bộ Video Uploads Của Kênh "${chName}"`,
+              count: chVidCount,
+              channelId: chId,
+              channelTitle: chName,
+              subscriberCount: chSubs,
+              leadViews: 640000,
+              publishedAt: new Date().toISOString(),
+              thumb: this.makeDemoThumbUrl(`🎬 TRỌN BỘ ${chVidCount} VIDEO`, chName, dc.accent || '#1d4ed8'),
+              isDemo: true
+            });
+            const masterShorts = this.computePlaylistScore({
+              id: 'UUSH' + chId.slice(2),
+              isPlaylistCard: true,
+              isSystemMaster: true,
+              title: `📱 Toàn Bộ Video Shorts Của Kênh "${chName}"`,
+              count: 46,
+              channelId: chId,
+              channelTitle: chName,
+              subscriberCount: chSubs,
+              leadViews: 890000,
+              publishedAt: new Date().toISOString(),
+              thumb: this.makeDemoThumbUrl('📱 TRỌN BỘ SHORTS KÊNH', chName, '#be123c'),
+              isDemo: true
+            });
+            const customPls = [1, 2, 3, 4].map(n => this.computePlaylistScore({
+              id: `PL_demo_ch_${chId}_${n}`,
+              isPlaylistCard: true,
+              title: `${chName} — Official Series Playlist #${n}`,
+              count: 16 + n * 7,
+              channelId: chId,
+              channelTitle: chName,
+              subscriberCount: chSubs,
+              leadViews: 280000 + n * 95000,
+              publishedAt: new Date(Date.now() - (n === 4 ? 920 : n * 25) * 86400000).toISOString(),
+              thumb: this.makeDemoThumbUrl(`📂 SERIES #${n} • ${16 + n * 7} TẬP`, chName, dc.accent || '#047857'),
+              isDemo: true
+            }));
+            [masterUploads, masterShorts, ...customPls].forEach(p => this.plMap.set(p.id, p));
+            this.plHubItems = [masterUploads, masterShorts, ...customPls];
+            this.plHubIdSet = new Set(this.plHubItems.map(x => x.id));
+          } else {
+            // Real YouTube Data API v3: 1 quota for channel stats + 1 quota for 50 playlists!
+            try {
+              const cRes = await this.ytFetch(`channels?part=snippet,statistics&id=${encodeURIComponent(chId)}`, 1);
+              const ci = cRes.items?.[0];
+              if (ci) {
+                chName = ci.snippet?.title || chName;
+                chSubs = parseInt(ci.statistics?.subscriberCount || 0, 10);
+                chVidCount = parseInt(ci.statistics?.videoCount || 0, 10);
+                chThumb = ci.snippet?.thumbnails?.high?.url || ci.snippet?.thumbnails?.medium?.url || '';
+                this.registerChannel({ id: chId, name: chName, avatar: chThumb, subs: chSubs, hydratedAt: Date.now() });
+              }
+            } catch (e) {}
+
+            this.recordSignal('channel', { channelId: chId, channelName: chName, weight: 4 });
+            const pRes = await this.ytFetch(`playlists?part=snippet,contentDetails&channelId=${encodeURIComponent(chId)}&maxResults=50`, 1);
+            const nextTok = pRes.nextPageToken || '';
+            this.plTargetChannel = { id: chId, name: chName, subs: chSubs, nextPageToken: nextTok };
+
+            const hydrated = await this.hydratePlaylistBatch((pRes.items || []).map(it => ({ ...it, _matchedQuery: chName })));
+            const masters = [];
+            if (chId.startsWith('UC')) {
+              const uuObj = this.computePlaylistScore({
+                id: 'UU' + chId.slice(2),
+                isPlaylistCard: true,
+                isSystemMaster: true,
+                title: `🎬 Toàn Bộ Video Uploads Của Kênh "${chName}"`,
+                count: chVidCount,
+                channelId: chId,
+                channelTitle: chName,
+                channelAvatar: chThumb,
+                subscriberCount: chSubs,
+                leadViews: hydrated[0]?.leadViews || 0,
+                publishedAt: new Date().toISOString(),
+                thumb: hydrated[0]?.thumb || chThumb || this.makeDemoThumbUrl(`🎬 ${chVidCount} VIDEO`, chName, '#1d4ed8')
+              });
+              const uushObj = this.computePlaylistScore({
+                id: 'UUSH' + chId.slice(2),
+                isPlaylistCard: true,
+                isSystemMaster: true,
+                title: `📱 Toàn Bộ Video Shorts Của Kênh "${chName}" (UUSH)`,
+                count: 0,
+                channelId: chId,
+                channelTitle: chName,
+                channelAvatar: chThumb,
+                subscriberCount: chSubs,
+                leadViews: 0,
+                publishedAt: new Date().toISOString(),
+                thumb: chThumb || hydrated[0]?.thumb || this.makeDemoThumbUrl('📱 SHORTS TOÀN KÊNH', chName, '#be123c')
+              });
+              this.plMap.set(uuObj.id, uuObj);
+              this.plMap.set(uushObj.id, uushObj);
+              masters.push(uuObj, uushObj);
+            }
+            this.plHubItems = [...masters, ...hydrated];
+            this.plHubIdSet = new Set(this.plHubItems.map(x => x.id));
+          }
+
+          document.getElementById('btnPlChannelClear')?.classList.remove('hidden');
+          document.getElementById('btnPlChannelAllPages')?.classList.toggle('hidden', !this.plTargetChannel?.nextPageToken);
+          this.renderPlHubChipBar();
+          this.renderPlQuickChannelStrip();
+          this.resortRenderedPlaylists();
+          document.getElementById('plHubStatusText').textContent =
+            `📺 Đang xem riêng toàn bộ Playlist của kênh "${chName}" (${this.fmtNum(chSubs)} sub) — Gồm cả Kho Uploads (UU) + Shorts (UUSH) + ${Math.max(0, this.plHubItems.length - 2)} Playlist riêng!`;
+        } catch (err) {
+          this.toast(`Lỗi lấy Playlist của kênh: ${err.message}`, 'err');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '📺 Mổ Kênh (1đ)'; }
+        }
+      }
+
+      async fetchNextTargetChannelPlaylistsPage() {
+        if (!this.plTargetChannel?.nextPageToken || this.isLoadingPlHub) return;
+        this.isLoadingPlHub = true;
+        const btn = document.getElementById('btnLoadMorePlHub');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tải trang tiếp...'; }
+        try {
+          const d = await this.ytFetch(
+            `playlists?part=snippet,contentDetails&channelId=${encodeURIComponent(this.plTargetChannel.id)}&maxResults=50&pageToken=${encodeURIComponent(this.plTargetChannel.nextPageToken)}`,
+            1
+          );
+          this.plTargetChannel.nextPageToken = d.nextPageToken || '';
+          const hyd = await this.hydratePlaylistBatch((d.items || []).map(it => ({ ...it, _matchedQuery: this.plTargetChannel.name })));
+          hyd.forEach(p => {
+            if (!this.plHubIdSet.has(p.id)) {
+              this.plHubIdSet.add(p.id);
+              this.plHubItems.push(p);
+            }
+          });
+          document.getElementById('btnPlChannelAllPages')?.classList.toggle('hidden', !this.plTargetChannel.nextPageToken);
+          this.resortRenderedPlaylists();
+        } finally {
+          this.isLoadingPlHub = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = this.plTargetChannel?.nextPageToken ? '⬇️ Tải thêm 50 Playlist của kênh' : '✅ Đã đủ 100% bộ của kênh';
+          }
+        }
+      }
+
+      async loadAllPlaylistsOfTargetChannel() {
+        if (!this.plTargetChannel?.nextPageToken) return this.toast('✅ Đã tải đủ 100% toàn bộ Playlist của kênh!', 'ok');
+        let guard = 0;
+        const allBtn = document.getElementById('btnPlChannelAllPages');
+        if (allBtn) allBtn.disabled = true;
+        try {
+          while (this.plTargetChannel?.nextPageToken && guard < 20) {
+            guard++;
+            if (allBtn) allBtn.textContent = `⏳ Đang quét (${this.plHubItems.length} bộ)...`;
+            await this.fetchNextTargetChannelPlaylistsPage();
+          }
+          this.toast(`🎉 Đã lấy sạch 100% toàn bộ ${this.plHubItems.length} Playlist của kênh "${this.plTargetChannel.name}"!`, 'ok');
+        } finally {
+          if (allBtn) {
+            allBtn.disabled = false;
+            allBtn.classList.toggle('hidden', !this.plTargetChannel?.nextPageToken);
+            allBtn.textContent = '⚡ Lấy 100% Bộ';
+          }
+        }
+      }
+
+      clearTargetPlaylistChannel() {
+        this.plTargetChannel = null;
+        const inp = document.getElementById('plChannelInp');
+        if (inp) inp.value = '';
+        document.getElementById('btnPlChannelClear')?.classList.add('hidden');
+        document.getElementById('btnPlChannelAllPages')?.classList.add('hidden');
+        this.syncPlModeButtons('recommend');
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
+        return this.resetAndReloadPlHub(false);
       }
 
       /* ---------- STANDALONE 100%-COMPLETE PLAYLIST INSPECTOR MODAL ---------- */
@@ -2871,12 +4045,19 @@
         document.getElementById('plModalProgressTxt').textContent = '⏳ Đang lấy thông tin & danh sách tập...';
         document.getElementById('plModalGrid').innerHTML = '<div style="grid-column:1/-1; padding:28px; text-align:center; color:var(--muted);">⏳ Đang tải các tập trong Playlist...</div>';
         document.getElementById('playlistModal')?.classList.remove('hidden');
+        this.recordSignal('watch', {
+          query: this.standalonePl.title,
+          channelId: this.standalonePl.channelId,
+          channelName: this.standalonePl.channelTitle,
+          weight: 4
+        });
 
-        // Demo mode support (18 complete episodes: 12 long + 6 shorts so user can test every filter!)
-        if (String(plId).startsWith('PL_demo') || (!this.ytKeys.length && this.demoMode)) {
-          const longPart = this.makeDemoBatch(12, 0, 'long');
-          const shortPart = this.makeDemoBatch(6, 0, 'shorts');
-          this.standalonePl.episodes = [...longPart, ...shortPart].map((v, idx) => ({ ...v, _plIndex: idx + 1 }));
+        // Demo mode support (18 complete episodes: 12 long + 6 shorts, or 16 pure Shorts for UUSH_demo!)
+        if (/^(?:PL|UU|UUSH)_demo/.test(String(plId)) || (!this.ytKeys.length && this.demoMode)) {
+          const eps = String(plId).startsWith('UUSH')
+            ? this.makeDemoBatch(16, 0, 'shorts')
+            : [...this.makeDemoBatch(12, 0, 'long'), ...this.makeDemoBatch(6, 0, 'shorts')];
+          this.standalonePl.episodes = eps.map((v, idx) => ({ ...v, _plIndex: idx + 1 }));
           this.standalonePl.totalCount = this.standalonePl.episodes.length;
           this.standalonePl.nextPageToken = '';
           this.renderStandalonePlaylistBody();
@@ -3413,6 +4594,12 @@
         document.getElementById(`rail-${tab}`)?.classList.add('active');
         document.getElementById(`mob-${tab}`)?.classList.add('active');
         if (tab === 'feed') this.scheduleAutoCheck(120);
+        if (tab === 'playlists') {
+          this.renderPlHubChipBar();
+          this.renderPlQuickChannelStrip();
+          if (!this.plHubItems.length && !this.isLoadingPlHub) this.resetAndReloadPlHub(false);
+          else this.scheduleAutoCheck(120);
+        }
         if (tab === 'radar') {
           this.renderRadarChannels();
           if (!this.radarItems.length) this.runNewVideoRadar(true);
@@ -3444,6 +4631,10 @@
         this.renderKeyBank();
         this.toast(`Đã khóa 1 quốc gia: ${MARKETS[code].flag} ${MARKETS[code].name}`, 'info');
         this.resetAndReloadFeed(false);
+        if (this.plHubItems.length || this.activeTab === 'playlists') {
+          this.plTargetChannel = null;
+          this.resetAndReloadPlHub(false);
+        }
       }
 
       updateCountryUI() {
@@ -3916,16 +5107,28 @@
           this.tasteProfile.recentSignals.unshift({ type, label: String(label).slice(0, 36), delta, t: now });
           if (this.tasteProfile.recentSignals.length > 40) this.tasteProfile.recentSignals.length = 40;
 
-          // Immediately re-score local feedBuffer (0 quota!)
+          // Immediately re-score local feedBuffer & plHubBuffer (0 quota!)
           this.reRankFeedBuffer();
+          this.reRankPlHubBuffer();
+          this.renderPlHubChipBar();
+          this.renderPlQuickChannelStrip();
           this.schedulePersist();
 
           if (delta >= 3 && label) {
-            const bar = document.getElementById('tasteLiveBar');
-            const txt = document.getElementById('tasteLiveText');
-            if (bar && txt && this.activeTab === 'feed') {
-              bar.classList.remove('hidden');
-              txt.innerHTML = `✨ Đã cập nhật đề xuất Real-Time theo <strong>"${this.escHtml(label)}"</strong>`;
+            if (this.activeTab === 'feed') {
+              const bar = document.getElementById('tasteLiveBar');
+              const txt = document.getElementById('tasteLiveText');
+              if (bar && txt) {
+                bar.classList.remove('hidden');
+                txt.innerHTML = `✨ Đã cập nhật đề xuất Real-Time theo <strong>"${this.escHtml(label)}"</strong>`;
+              }
+            } else if (this.activeTab === 'playlists') {
+              const pBar = document.getElementById('plTasteLiveBar');
+              const pTxt = document.getElementById('plTasteLiveText');
+              if (pBar && pTxt) {
+                pBar.classList.remove('hidden');
+                pTxt.innerHTML = `✨ Đã học gu Playlist Real-Time theo <strong>"${this.escHtml(label)}"</strong>`;
+              }
             }
           }
         }
@@ -4186,6 +5389,8 @@
         this.recordSignal('chip', { query: clean, weight: 4 });
         this.persist();
         this.renderChipBar();
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
         this.renderOutlierTopicBar();
         if (switchNow) this.selectChip(id);
         this.toast(`Đã ghim mốc "${clean}" lên Trang chủ!`, 'ok');
@@ -4207,7 +5412,14 @@
         if (ucM) return this.openChannelView(ucM[1]);
 
         const hM = raw.match(/(?:youtube\.com\/|^)(@[A-Za-z0-9_.-]{2,40})\b/);
-        if (hM) return this.openChannelByHandle(hM[1]);
+        if (hM) {
+          if (this.activeTab === 'playlists') return this.loadPlaylistsForSpecificChannel(hM[1]);
+          return this.openChannelByHandle(hM[1]);
+        }
+
+        if (this.activeTab === 'playlists') {
+          return this.runPlHubKeywordSearch(raw);
+        }
 
         this.recordSignal('search', { query: raw, weight: 4 });
         this.activeSearchQuery = raw;
@@ -4332,6 +5544,8 @@
         if (this.outlierTopic === id) this.outlierTopic = 'ALL';
         this.persist();
         this.renderChipBar();
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
         this.renderOutlierTopicBar();
       }
 
@@ -4346,6 +5560,8 @@
         this.allMixIds.add(id);
         this.persist();
         this.renderChipBar();
+        this.renderPlHubChipBar();
+        this.renderPlQuickChannelStrip();
         this.renderOutlierTopicBar();
         this.toast(`Đã ghim "${this.activeSearchQuery}" lên thanh Chip!`, 'ok');
       }
@@ -4373,11 +5589,13 @@
         if (this._obsBound) return;
         this._obsBound = true;
         const sentinel = document.getElementById('feedSentinel');
-        if ('IntersectionObserver' in window && sentinel) {
+        const plSentinel = document.getElementById('plHubSentinel');
+        if ('IntersectionObserver' in window) {
           this.feedObserver = new IntersectionObserver(entries => {
             if (entries.some(e => e.isIntersecting)) this.maybeAutoLoad();
           }, { rootMargin: '0px 0px 1200px 0px' });
-          this.feedObserver.observe(sentinel);
+          if (sentinel) this.feedObserver.observe(sentinel);
+          if (plSentinel) this.feedObserver.observe(plSentinel);
         }
         let ticking = false;
         const onScroll = () => {
@@ -4419,6 +5637,17 @@
       }
 
       maybeAutoLoad() {
+        const cv = document.getElementById('channelView');
+        const cvHidden = !cv || cv.classList.contains('hidden');
+        if (this.activeTab === 'playlists' && !document.hidden && cvHidden) {
+          if (this.isLoadingPlHub || this.plHubPaused) return;
+          if (this.plTargetChannel && !this.plTargetChannel.nextPageToken) return;
+          const ps = document.getElementById('plHubSentinel');
+          if (ps && ps.offsetParent !== null && (ps.getBoundingClientRect().top - window.innerHeight < 1100)) {
+            this.loadMorePlHub(false);
+          }
+          return;
+        }
         if (this.isLoadingFeed || this.feedPaused || !this.isFeedVisible()) return;
         if (!this.isSentinelNear()) return;
         this.loadMoreFeed(false);
