@@ -599,6 +599,29 @@
       box-shadow: 0 2px 8px rgba(16,185,129,0.32);
     }
 
+    .shorts-pill {
+      background: linear-gradient(135deg, #ff0050, #ff4d4d); color: #fff;
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(255,0,80,0.35);
+    }
+    .fmt-seg {
+      display: inline-flex; align-items: center; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 2px; gap: 2px; flex-shrink: 0;
+    }
+    .fmt-btn {
+      height: 27px; padding: 0 10px; border-radius: 15px; font-size: 11.5px; font-weight: 700;
+      color: var(--muted); white-space: nowrap; transition: all 0.15s;
+    }
+    .fmt-btn:hover { color: #fff; }
+    .fmt-btn.active { background: var(--red); color: #fff; }
+    .fmt-btn.active.all-fmt { background: var(--cyan); color: #0b0b0b; }
+    .fmt-btn.active.pl-fmt { background: var(--amber); color: #0b0b0b; }
+    .search-fmt-sel {
+      height: 100%; background: #191919; border: none; border-right: 1px solid var(--border);
+      padding: 0 9px; font-size: 11.5px; font-weight: 700; color: var(--cyan); outline: none; cursor: pointer;
+    }
+    .search-fmt-sel option { background: #181818; color: #f1f1f1; }
+
     .kanban-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 12px; align-items: start;
@@ -632,15 +655,16 @@
     @media (max-width: 480px) {
       .yt-header { padding: 0 6px; gap: 4px; }
       .yt-brand { gap: 4px; }
-      .yt-logo { width: 26px; height: 19px; }
-      .yt-brand-text { font-size: 14px; }
+      .yt-logo { width: 25px; height: 18px; }
+      .yt-brand-text { font-size: 13.5px; }
+      .v-pill { display: none; }
       .header-right { gap: 3px; }
-      .icon-btn { width: 31px; height: 31px; }
-      .country-pill { height: 30px; padding: 0 5px; }
-      .country-pill select { font-size: 11px; }
-      .quota-pill { height: 30px; padding: 0 6px; font-size: 10px; }
-      .bridge-pill { height: 30px; padding: 0 6px; font-size: 10px; }
-      #hdrTasteBtn { display: none; }
+      .icon-btn { width: 30px; height: 30px; }
+      .country-pill { height: 29px; padding: 0 5px; }
+      .country-pill select { font-size: 11px; max-width: 62px; }
+      .quota-pill { height: 29px; padding: 0 6px; font-size: 10px; }
+      .bridge-pill { height: 29px; padding: 0 6px; font-size: 10px; }
+      #hdrTasteBtn, #hdrCloudBtn { display: none; }
     }
     @media (min-width: 640px) {
       .search-wrap { display: flex; }
@@ -714,10 +738,16 @@
       <span class="v-pill">V12</span>
     </div>
 
-    <!-- Unified Smart Command Bar (Keywords, Video URL, @Handle, UC..., + AI Deep Mine) -->
+    <!-- Unified Smart Command Bar (Keywords, Video/Shorts/Playlist URL, @Handle, UC..., + Format Filter) -->
     <div class="search-wrap">
       <div class="search-box">
-        <input id="deskSearchInput" class="search-inp" type="text" placeholder="Lệnh nhanh: gõ từ khóa, dán link Video hoặc @kênh..." onkeydown="if(event.key==='Enter') app.handleSearch('desk')">
+        <select id="deskSearchFmt" class="search-fmt-sel" title="Chọn loại nội dung cần tìm" onchange="app.setContentFormat(this.value, false)">
+          <option value="all" selected>🌐 Tất cả</option>
+          <option value="long">🎬 Video Dài</option>
+          <option value="shorts">📱 Shorts</option>
+          <option value="playlists">📂 Playlist</option>
+        </select>
+        <input id="deskSearchInput" class="search-inp" type="text" placeholder="Tìm từ khóa, dán link Video / Shorts / Playlist (?list=PL...) hoặc @kênh..." onkeydown="if(event.key==='Enter') app.handleSearch('desk')">
         <button class="search-go" title="Tìm kiếm / Mở nhanh" onclick="app.handleSearch('desk')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         </button>
@@ -776,7 +806,13 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </button>
     <div class="search-box" style="height:36px;">
-      <input id="mobSearchInput" class="search-inp" type="text" placeholder="Từ khóa, link Video hoặc @kênh..." onkeydown="if(event.key==='Enter') app.handleSearch('mob')">
+      <select id="mobSearchFmt" class="search-fmt-sel" onchange="app.setContentFormat(this.value, false)">
+        <option value="all" selected>🌐 Đủ</option>
+        <option value="long">🎬 Dài</option>
+        <option value="shorts">📱 Short</option>
+        <option value="playlists">📂 List</option>
+      </select>
+      <input id="mobSearchInput" class="search-inp" type="text" placeholder="Từ khóa, link Video/Shorts/Playlist, @kênh..." onkeydown="if(event.key==='Enter') app.handleSearch('mob')">
       <button class="search-go" style="width:42px;" onclick="app.handleSearch('mob')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       </button>
@@ -828,8 +864,14 @@
       <section id="tab-feed" class="tab-panel">
         <div id="chipBar" class="chip-bar no-sb"></div>
 
-        <!-- V12 Clean Single-Row Thumb-Friendly Action Strip (No Duplicate Search Clutter) -->
+        <!-- V12.5 Clean Single-Row Full-Spectrum Format Switcher + Quick Action Strip -->
         <div class="quick-cmd-strip no-sb">
+          <div class="fmt-seg" title="Chuyển nhanh định dạng: Tất cả đầy đủ, Video dài, Shorts hoặc Playlist">
+            <button id="fmtBtn_all" class="fmt-btn all-fmt active" onclick="app.setContentFormat('all', true)">🌐 Đầy đủ</button>
+            <button id="fmtBtn_long" class="fmt-btn" onclick="app.setContentFormat('long', true)">🎬 Video Dài</button>
+            <button id="fmtBtn_shorts" class="fmt-btn" onclick="app.setContentFormat('shorts', true)">📱 Shorts</button>
+            <button id="fmtBtn_playlists" class="fmt-btn pl-fmt" onclick="app.setContentFormat('playlists', true)">📂 Playlist</button>
+          </div>
           <button class="cmd-pill hi-amber" onclick="app.openSuperOutlierFromHome()">🚀 Super Kênh Nhỏ</button>
           <button id="btnInlineQuotaSaver" class="cmd-pill" onclick="app.toggleQuotaSaver()" title="Lướt vô hạn bằng UU... + Thịnh hành (chỉ 1–2đ/50 video)">🛡️ Zero-Search: TẮT</button>
           <button id="btnHideMcnHome" class="cmd-pill" onclick="app.toggleHideMcn()" title="Tự động ẩn video thuộc các MCN bản quyền gắt (ViralHog, Jukin, CollabDRM...)">🛡️ Ẩn MCN Gắt: TẮT</button>
@@ -1011,6 +1053,14 @@
                 <button id="preOut_clip916" class="preset-pill" onclick="app.applyOutlierPreset('clip916')">✂️ Chuẩn Cắt 9:16 (6–45 phút)</button>
               </div>
               <div class="tf-grid" style="margin-top:6px;">
+                <div class="tf-field">
+                  <label>🎞️ Định Dạng Video Săn</label>
+                  <select id="outFormatSel" class="inp" style="padding:5px 8px; font-size:12px;" onchange="app.renderOutlierResults()">
+                    <option value="all">🌐 Đầy đủ (Video Dài + Shorts)</option>
+                    <option value="long" selected>🎬 Video Dài (&gt;3p)</option>
+                    <option value="shorts">📱 Shorts Nổ View (&le;3p)</option>
+                  </select>
+                </div>
                 <div class="tf-field">
                   <label>🌱 Sub Kênh Tối Đa</label>
                   <select id="outMaxSubs" class="inp" style="padding:5px 8px; font-size:12px;" onchange="app.clearOutlierPresetUI(); app.renderOutlierResults()">
@@ -1741,11 +1791,12 @@
         </div>
       </div>
 
-      <!-- 4 Authentic YouTube Channel Tabs -->
+      <!-- 5 Authentic YouTube Channel Tabs (Home, Videos, Shorts, Playlists, About) -->
       <div class="ch-tabs no-sb">
         <button id="chTab-home" class="ch-tab-btn active" onclick="app.switchChannelTab('home')">🏠 Trang chủ</button>
-        <button id="chTab-videos" class="ch-tab-btn" onclick="app.switchChannelTab('videos')">🎬 Video (1đ/50)</button>
-        <button id="chTab-playlists" class="ch-tab-btn" onclick="app.switchChannelTab('playlists')">📂 Danh sách phát</button>
+        <button id="chTab-videos" class="ch-tab-btn" onclick="app.switchChannelTab('videos')">🎬 Video (<span id="chCntLong">0</span>)</button>
+        <button id="chTab-shorts" class="ch-tab-btn" onclick="app.switchChannelTab('shorts')">📱 Shorts (<span id="chCntShorts">0</span>)</button>
+        <button id="chTab-playlists" class="ch-tab-btn" onclick="app.switchChannelTab('playlists')">📂 Danh sách phát (<span id="chCntPls">0</span>)</button>
         <button id="chTab-about" class="ch-tab-btn" onclick="app.switchChannelTab('about')">ℹ️ Giới thiệu</button>
       </div>
 
@@ -1763,12 +1814,16 @@
                 <option value="longest">⏱️ Dài nhất</option>
               </select>
               <select id="chFilterSel" class="inp" style="width:auto; padding:5px 10px; font-size:12px;" onchange="app.renderChannelTab()">
-                <option value="all">Tất cả video</option>
+                <option value="all">Tất cả</option>
                 <option value="gt4">Chỉ &gt; 4 phút</option>
+                <option value="shorts">Chỉ 📱 Shorts (&le;3p)</option>
                 <option value="undone">⬜ Chưa tải</option>
               </select>
             </div>
-            <input id="chSearchInput" class="inp" style="width:210px; padding:6px 10px; font-size:12px;" placeholder="🔍 Lọc tiêu đề trong kênh..." oninput="app.renderChannelTab()">
+            <div class="row">
+              <button id="btnChFetchAll" class="btn btn-sm btn-amber" onclick="app.fetchAllChannelItems()" title="Quét hết mọi trang tiếp theo để lấy đầy đủ 100% Video / Shorts của kênh (chỉ 1đ/50 mục)">⚡ Lấy Đầy Đủ Hết Kênh</button>
+              <input id="chSearchInput" class="inp" style="width:190px; padding:6px 10px; font-size:12px;" placeholder="🔍 Lọc tiêu đề trong kênh..." oninput="app.renderChannelTab()">
+            </div>
           </div>
         </div>
 
@@ -2016,6 +2071,55 @@
     </div>
   </div>
 
+  <!-- 11. Standalone Full-Spectrum Playlist Inspector Modal (100% Episodes Loader + Shorts/Long Filter) -->
+  <div id="playlistModal" class="modal-bg hidden" onclick="if(event.target===this) app.closeModal('playlistModal')">
+    <div class="modal-card" style="max-width:1120px; height:90vh;">
+      <div class="modal-head">
+        <div class="row-nowrap truncate" style="flex:1;">
+          <strong id="plModalTitle" class="truncate" style="font-size:15px; color:var(--amber);">📂 Trình Xem Trọn Bộ Playlist</strong>
+          <span id="plModalCountBadge" class="mono" style="font-size:11px; background:var(--elevated); padding:2px 8px; border-radius:10px; color:var(--cyan);">0 tập</span>
+        </div>
+        <button class="icon-btn" onclick="app.closeModal('playlistModal')">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card-box" style="padding:12px 14px; margin-bottom:0;">
+          <div class="between" style="margin-bottom:8px;">
+            <div style="min-width:0; flex:1;">
+              <div id="plModalChannelLine" style="font-size:12px; color:var(--muted);"></div>
+              <div id="plModalProgressTxt" class="mono" style="font-size:11.5px; color:var(--green); margin-top:3px;"></div>
+            </div>
+            <div class="row">
+              <button id="btnPlLoadAll" class="btn btn-sm btn-amber" onclick="app.loadAllStandalonePlaylistEpisodes()">⚡ Tải Đầy Đủ 100% Tập (Quét Hết Trang)</button>
+              <button class="btn btn-sm btn-cyan" onclick="app.saveStandalonePlaylistToVault()">⭐ Lưu Cả Bộ Vào Kho</button>
+              <button class="btn btn-sm btn-green" onclick="app.exportStandalonePlaylist()">⬇️ Xuất yt-dlp / Tải Cả Bộ</button>
+            </div>
+          </div>
+          <div class="between" style="padding-top:8px; border-top:1px solid var(--border);">
+            <div class="row">
+              <select id="plModalFmtSel" class="inp" style="width:auto; padding:5px 10px; font-size:12px;" onchange="app.renderStandalonePlaylistBody()">
+                <option value="all">🌐 Đầy đủ mọi tập (Dài + Shorts)</option>
+                <option value="long">🎬 Chỉ Video Dài (&gt;3p)</option>
+                <option value="shorts">📱 Chỉ Video Shorts (&le;3p)</option>
+                <option value="undone">⬜ Chưa tải</option>
+              </select>
+              <select id="plModalSortSel" class="inp" style="width:auto; padding:5px 10px; font-size:12px;" onchange="app.renderStandalonePlaylistBody()">
+                <option value="index">📑 Thứ tự gốc trong Playlist</option>
+                <option value="views">👁️ Lượt xem cao nhất</option>
+                <option value="newest">🕒 Mới đăng nhất</option>
+                <option value="score">⚡ Điểm Clippable cao nhất</option>
+              </select>
+            </div>
+            <input id="plModalSearchInp" class="inp" style="width:220px; padding:5px 10px; font-size:12px;" placeholder="🔍 Tìm tên tập trong bộ này..." oninput="app.renderStandalonePlaylistBody()">
+          </div>
+        </div>
+        <div id="plModalGrid" class="yt-grid" style="padding:0;"></div>
+        <div id="plModalMoreWrap" class="hidden" style="text-align:center; padding:12px 0;">
+          <button id="btnPlLoadNext" class="btn btn-dark" onclick="app.fetchStandalonePlaylistPage()">⬇️ Tải tiếp 50 tập tiếp theo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- =======================================================================
        VANILLA JAVASCRIPT ENGINE (YOUTUBE REUP PRO V11 — ZERO EXTERNAL CDNS)
        ======================================================================= -->
@@ -2175,6 +2279,7 @@
         this.keyHealth = (saved.quotaDate === today && saved.keyHealth && typeof saved.keyHealth === 'object') ? saved.keyHealth : {};
         this.quotaSaverMode = !!saved.quotaSaverMode;
         this.hideMcn = !!saved.hideMcn;
+        this.contentFormat = ['all', 'long', 'shorts', 'playlists'].includes(saved.contentFormat) ? saved.contentFormat : 'all';
         this.dailyClipGoal = Math.max(1, parseInt(saved.dailyClipGoal || 5, 10) || 5);
         this.cloudConfig = (saved.cloudConfig && typeof saved.cloudConfig === 'object')
           ? {
@@ -2344,6 +2449,8 @@
         this.chUploadsToken = '';
         this.chPopular = [];
         this.chPopularToken = '';
+        this.chShorts = [];
+        this.chShortsToken = '';
         this.chPlaylists = [];
         this.chPlaylistsToken = '';
         this.chActivePl = null;
@@ -2352,6 +2459,8 @@
         this.chBulkMode = false;
         this.chBulkIds = new Set();
         this.isLoadingCh = false;
+        this.standalonePl = null;
+        this.plMap = new Map();
 
         // Super Outlier Hunter, Opportunity Matrix, Key Miner, Studio 9:16 & Vault runtime
         this.keyMode = 'outlier';
@@ -2411,6 +2520,7 @@
 
         this.syncQuotaSaverUI();
         this.syncHideMcnUI();
+        this.syncFormatUI();
         this.updateCountryUI();
         this.updateQuotaUI();
         this.updateVaultBadge();
@@ -2433,7 +2543,7 @@
           this._globalKeysBound = true;
           document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
-            const openModals = ['watchModal', 'tasteModal', 'cloudSyncModal', 'bridgeModal', 'filterModal', 'allMixModal', 'saveModal', 'groupModal', 'exportModal', 'perfModal']
+            const openModals = ['watchModal', 'playlistModal', 'tasteModal', 'cloudSyncModal', 'bridgeModal', 'filterModal', 'allMixModal', 'saveModal', 'groupModal', 'exportModal', 'perfModal']
               .filter(id => !document.getElementById(id)?.classList.contains('hidden'));
             if (openModals.length) {
               const top = openModals[0];
@@ -2476,7 +2586,7 @@
             ytKeys: this.ytKeys, gemKey: this.gemKey, country: this.country,
             quotaDate: this.quotaDate, quota: this.quota, searchQuotaCount: this.searchQuotaCount,
             keyHealth: this.keyHealth, quotaSaverMode: this.quotaSaverMode,
-            hideMcn: this.hideMcn, dailyClipGoal: this.dailyClipGoal, cloudConfig: this.cloudConfig,
+            hideMcn: this.hideMcn, contentFormat: this.contentFormat, dailyClipGoal: this.dailyClipGoal, cloudConfig: this.cloudConfig,
             freshness: this.freshness, looseFilter: this.looseFilter, statuses: this.statuses,
             mutedChannels: this.mutedChannels, customAdWords: this.customAdWords,
             customChips: this.customChips, allMixIds: [...this.allMixIds],
@@ -2622,6 +2732,342 @@
         this.toast(this.hideMcn ? '🛡️ Đã BẬT tự động lọc bỏ nguồn MCN bản quyền gắt!' : 'Đã TẮT ẩn MCN gắt (vẫn hiện nhãn cảnh báo đỏ trên thẻ).', 'info');
         if (this.activeTab === 'feed') this.resetAndReloadFeed(false);
         if (this.activeTab === 'keys') this.renderOutlierResults();
+      }
+
+      /* ---------- V12.5 FULL-SPECTRUM FORMAT ENGINE (ALL / LONG / SHORTS / PLAYLISTS) ---------- */
+      syncFormatUI() {
+        const cur = this.contentFormat || 'all';
+        ['all', 'long', 'shorts', 'playlists'].forEach(f => {
+          document.getElementById(`fmtBtn_${f}`)?.classList.toggle('active', cur === f);
+        });
+        const ds = document.getElementById('deskSearchFmt');
+        if (ds) ds.value = cur;
+        const ms = document.getElementById('mobSearchFmt');
+        if (ms) ms.value = cur;
+      }
+
+      setContentFormat(fmt, reloadNow = true) {
+        if (!['all', 'long', 'shorts', 'playlists'].includes(fmt)) return;
+        this.contentFormat = fmt;
+        this.syncFormatUI();
+        this.persist();
+        const lbls = {
+          all: '🌐 Đầy đủ mọi định dạng (Video Dài + Shorts + Playlist)',
+          long: '🎬 Chỉ Video Dài (>3 phút — chuẩn cắt clip 9:16)',
+          shorts: '📱 Đầy đủ Video Shorts (1s – 180s, không sót video ngắn)',
+          playlists: '📂 Tìm kiếm & Mở trọn bộ Playlist'
+        };
+        if (reloadNow) {
+          this.toast(`Đã chuyển sang: ${lbls[fmt]}`, 'info');
+          this.switchTab('feed');
+          return this.resetAndReloadFeed(false);
+        }
+      }
+
+      makeDemoPlaylists(count = 8) {
+        const kw = this.activeSearchQuery ? `[${this.activeSearchQuery}] ` : '';
+        const seeds = [
+          { id: 'PL_demo_full_1', title: `${kw}Full Police Bodycam & Interrogation Archive (Complete Series)`, count: 64, chId: 'UC_demo_bodycam', chName: 'Bodycam Raw US', accent: '#1d4ed8' },
+          { id: 'PL_demo_full_2', title: `${kw}Wildest Zoom Courtroom Hearings & Verdicts Compilation`, count: 48, chId: 'UC_demo_court', chName: 'Courtroom Cam Daily', accent: '#b45309' },
+          { id: 'PL_demo_full_3', title: `${kw}Abandoned Barn Finds & Full Rust Restoration Series`, count: 35, chId: 'UC_demo_restore', chName: 'Forged & Restored Lab', accent: '#047857' },
+          { id: 'PL_demo_full_4', title: `${kw}Viral Street Interviews & Social Experiments (#Shorts + Full)`, count: 92, chId: 'UC_demo_street', chName: 'Urban Truths & Interviews', accent: '#7e22ce' }
+        ];
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const s = seeds[(this.demoBatchNo * count + i) % seeds.length];
+          const num = (this.demoBatchNo - 1) * count + i + 1;
+          const p = {
+            id: `${s.id}_${num}`,
+            isPlaylistCard: true,
+            title: `${s.title} #${num}`,
+            count: s.count + (i * 3),
+            channelId: s.chId,
+            channelTitle: s.chName,
+            thumb: this.makeDemoThumbUrl(`📂 PLAYLIST • ${s.count + i * 3} TẬP`, s.title, s.accent),
+            clipScore: i < 2 ? 102 : 95,
+            personalScore: i < 2 ? 118 : 96,
+            isDemo: true
+          };
+          this.plMap.set(p.id, p);
+          out.push(p);
+        }
+        return out;
+      }
+
+      buildFeedPlaylistCardHTML(p) {
+        const thumb = p.thumb || this.makeDemoThumbUrl(`📂 ${p.count || 0} TẬP`, p.title || 'Playlist', '#1e3a5f');
+        const isSaved = this.vaultPlaylists.some(x => x.id === p.id);
+        return `
+          <article class="yt-card pl-feed-card" data-pl-card="${this.escAttr(p.id)}">
+            <div class="thumb-wrap" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')" style="border:1px solid rgba(255,179,0,0.45);">
+              <img class="thumb-img" src="${this.escAttr(thumb)}" referrerpolicy="no-referrer" loading="lazy" alt="" onerror="ytThumbFallback(this, '')">
+              <div class="thumb-fallback"><span>📂 Playlist</span></div>
+              <div class="badge-tl">
+                <span class="out-pill" style="background:linear-gradient(135deg,#f59e0b,#d97706);">📂 PLAYLIST</span>
+              </div>
+              <span class="pl-overlay-count">📑 ${p.count ? `${p.count} tập` : 'Xem trọn bộ'}</span>
+            </div>
+            <div class="yt-details">
+              <div class="av-wrap" style="background:#78350f;" onclick="if('${this.escJs(p.channelId || '')}') app.openChannelView('${this.escJs(p.channelId || '')}')">
+                <span>📂</span>
+              </div>
+              <div class="yt-meta">
+                <div class="yt-title clamp-2" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">${this.escHtml(p.title)}</div>
+                <div><span class="yt-ch-link truncate" onclick="if('${this.escJs(p.channelId || '')}') app.openChannelView('${this.escJs(p.channelId || '')}')">${this.escHtml(p.channelTitle || 'YouTube Channel')}</span></div>
+                <div class="yt-stats" style="color:var(--amber);">📑 Trọn bộ ${p.count || '?'} video (hỗ trợ tải đầy đủ 100% tập)</div>
+              </div>
+            </div>
+            <div class="act-strip no-sb">
+              <button class="act-pill saved" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">📂 Mở Đầy Đủ 100% Tập</button>
+              ${p.channelId ? `<button class="act-pill" onclick="app.openChannelView('${this.escJs(p.channelId)}')">📺 Kênh</button>` : ''}
+              <button class="act-pill" onclick="app.quickSavePlaylistCard('${this.escJs(p.id)}')">⭐ ${isSaved ? 'Đã lưu bộ' : 'Lưu Bộ'}</button>
+            </div>
+          </article>
+        `;
+      }
+
+      quickSavePlaylistCard(plId) {
+        const p = this.plMap.get(plId) || this.chPlaylists.find(x => x.id === plId);
+        if (!p) return this.openStandalonePlaylist(plId);
+        if (!this.vaultPlaylists.some(x => x.id === p.id)) {
+          this.vaultPlaylists.unshift({
+            id: p.id,
+            title: p.title,
+            count: p.count || 0,
+            thumb: p.thumb || '',
+            channelId: p.channelId || '',
+            channelName: p.channelTitle || '',
+            episodeIds: [],
+            groupId: this.groups[0]?.id || '',
+            savedAt: Date.now()
+          });
+          this.persist();
+          this.scheduleCloudAutoSync();
+        }
+        this.toast(`⭐ Đã lưu Playlist "${p.title}" vào Kho Vault!`, 'ok');
+      }
+
+      /* ---------- STANDALONE 100%-COMPLETE PLAYLIST INSPECTOR MODAL ---------- */
+      async openStandalonePlaylist(plId) {
+        if (!plId) return;
+        const cached = this.plMap.get(plId) || this.chPlaylists.find(x => x.id === plId) || this.vaultPlaylists.find(x => x.id === plId) || {};
+        this.standalonePl = {
+          id: plId,
+          title: cached.title || `Playlist (${plId})`,
+          channelId: cached.channelId || '',
+          channelTitle: cached.channelTitle || cached.channelName || 'YouTube',
+          totalCount: cached.count || 0,
+          thumb: cached.thumb || '',
+          episodes: [],
+          nextPageToken: '',
+          loading: false
+        };
+
+        document.getElementById('plModalSearchInp').value = '';
+        document.getElementById('plModalFmtSel').value = 'all';
+        document.getElementById('plModalSortSel').value = 'index';
+        document.getElementById('plModalTitle').textContent = `📂 ${this.standalonePl.title}`;
+        document.getElementById('plModalCountBadge').textContent = 'Đang tải...';
+        document.getElementById('plModalProgressTxt').textContent = '⏳ Đang lấy thông tin & danh sách tập...';
+        document.getElementById('plModalGrid').innerHTML = '<div style="grid-column:1/-1; padding:28px; text-align:center; color:var(--muted);">⏳ Đang tải các tập trong Playlist...</div>';
+        document.getElementById('playlistModal')?.classList.remove('hidden');
+
+        // Demo mode support (18 complete episodes: 12 long + 6 shorts so user can test every filter!)
+        if (String(plId).startsWith('PL_demo') || (!this.ytKeys.length && this.demoMode)) {
+          const longPart = this.makeDemoBatch(12, 0, 'long');
+          const shortPart = this.makeDemoBatch(6, 0, 'shorts');
+          this.standalonePl.episodes = [...longPart, ...shortPart].map((v, idx) => ({ ...v, _plIndex: idx + 1 }));
+          this.standalonePl.totalCount = this.standalonePl.episodes.length;
+          this.standalonePl.nextPageToken = '';
+          this.renderStandalonePlaylistBody();
+          return;
+        }
+
+        if (!this.ytKeys.length) {
+          document.getElementById('plModalGrid').innerHTML = '<div class="card-box" style="grid-column:1/-1; color:#ff8a8a;">Cần nhập YouTube API Key trong Cài đặt để tải Playlist thật!</div>';
+          return;
+        }
+
+        try {
+          // Fetch playlist metadata (title, channel, itemCount) — costs 1 quota
+          try {
+            const meta = await this.ytFetch(`playlists?part=snippet,contentDetails&id=${encodeURIComponent(plId)}`, 1);
+            const it = meta.items?.[0];
+            if (it) {
+              this.standalonePl.title = it.snippet?.title || this.standalonePl.title;
+              this.standalonePl.channelId = it.snippet?.channelId || this.standalonePl.channelId;
+              this.standalonePl.channelTitle = it.snippet?.channelTitle || this.standalonePl.channelTitle;
+              this.standalonePl.totalCount = it.contentDetails?.itemCount || this.standalonePl.totalCount;
+              this.standalonePl.thumb = it.snippet?.thumbnails?.high?.url || it.snippet?.thumbnails?.medium?.url || this.standalonePl.thumb;
+              this.plMap.set(plId, {
+                id: plId,
+                title: this.standalonePl.title,
+                count: this.standalonePl.totalCount,
+                channelId: this.standalonePl.channelId,
+                channelTitle: this.standalonePl.channelTitle,
+                thumb: this.standalonePl.thumb
+              });
+            }
+          } catch (e) {}
+
+          await this.fetchStandalonePlaylistPage();
+        } catch (err) {
+          document.getElementById('plModalGrid').innerHTML = `<div class="card-box" style="grid-column:1/-1; color:#ff8a8a;">❌ Không mở được Playlist: ${this.escHtml(err.message)}</div>`;
+        }
+      }
+
+      async fetchStandalonePlaylistPage() {
+        const sp = this.standalonePl;
+        if (!sp || sp.loading || !this.ytKeys.length) return;
+        sp.loading = true;
+        const nextBtn = document.getElementById('btnPlLoadNext');
+        if (nextBtn) { nextBtn.disabled = true; nextBtn.textContent = '⏳ Đang tải thêm 50 tập...'; }
+        try {
+          const pt = sp.nextPageToken ? `&pageToken=${encodeURIComponent(sp.nextPageToken)}` : '';
+          const d = await this.ytFetch(`playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(sp.id)}&maxResults=50${pt}`, 1);
+          sp.nextPageToken = d.nextPageToken || '';
+          if (d.pageInfo?.totalResults && d.pageInfo.totalResults > sp.totalCount) {
+            sp.totalCount = d.pageInfo.totalResults;
+          }
+          const ids = (d.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+          if (ids.length) {
+            const vData = await this.ytFetch(`videos?part=snippet,contentDetails,statistics&id=${ids.join(',')}`, 1);
+            // skipFilter = true guarantees 100% of items (including 5s Shorts & unlisted episodes) are preserved!
+            const items = await this.hydrateAndFilter(vData.items || [], MARKETS[this.country], true);
+            const byId = new Map(items.map(x => [x.id, x]));
+            const existing = new Set(sp.episodes.map(x => x.id));
+            ids.forEach(vid => {
+              const vObj = byId.get(vid);
+              if (vObj && !existing.has(vid)) {
+                existing.add(vid);
+                sp.episodes.push({ ...vObj, _plIndex: sp.episodes.length + 1 });
+              }
+            });
+          }
+          this.renderStandalonePlaylistBody();
+        } finally {
+          sp.loading = false;
+          if (nextBtn) { nextBtn.disabled = false; nextBtn.textContent = '⬇️ Tải tiếp 50 tập tiếp theo'; }
+        }
+      }
+
+      async loadAllStandalonePlaylistEpisodes() {
+        const sp = this.standalonePl;
+        if (!sp) return;
+        if (!sp.nextPageToken) {
+          return this.toast(`✅ Đã tải đầy đủ 100% toàn bộ ${sp.episodes.length} tập của Playlist!`, 'ok');
+        }
+        const btn = document.getElementById('btnPlLoadAll');
+        if (btn) btn.disabled = true;
+        let pages = 0;
+        try {
+          while (sp.nextPageToken && pages < 40) {
+            pages++;
+            if (btn) btn.textContent = `⏳ Đang quét trọn bộ (${sp.episodes.length}/${sp.totalCount || '?'} tập)...`;
+            await this.fetchStandalonePlaylistPage();
+          }
+          this.toast(`🎉 Đã tải ĐẦY ĐỦ ${sp.episodes.length} tập trong Playlist "${sp.title}"!`, 'ok');
+        } catch (err) {
+          this.toast(`Lỗi tải trọn bộ Playlist: ${err.message}`, 'err');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = sp.nextPageToken ? '⚡ Tải Tiếp Các Trang Còn Lại' : `✅ Đã Đủ 100% (${sp.episodes.length} Tập)`;
+          }
+        }
+      }
+
+      renderStandalonePlaylistBody() {
+        const sp = this.standalonePl;
+        if (!sp) return;
+        document.getElementById('plModalTitle').textContent = `📂 ${sp.title}`;
+        const tot = Math.max(sp.totalCount || 0, sp.episodes.length);
+        const shortsCnt = sp.episodes.filter(v => v.isShort).length;
+        const longCnt = sp.episodes.length - shortsCnt;
+        document.getElementById('plModalCountBadge').textContent = `${sp.episodes.length}/${tot} tập`;
+        document.getElementById('plModalChannelLine').innerHTML = sp.channelId
+          ? `Kênh sở hữu: <strong style="color:#fff;cursor:pointer;text-decoration:underline;" onclick="app.closeModal('playlistModal'); app.openChannelView('${this.escJs(sp.channelId)}')">${this.escHtml(sp.channelTitle)}</strong> • Mã bộ: <span class="mono">${this.escHtml(sp.id)}</span>`
+          : `Mã Playlist: <span class="mono">${this.escHtml(sp.id)}</span>`;
+        document.getElementById('plModalProgressTxt').textContent =
+          `Đã nạp ${sp.episodes.length}/${tot} tập (🎬 ${longCnt} Video dài • 📱 ${shortsCnt} Shorts)${sp.nextPageToken ? ' — Bấm nút vàng bên phải để quét nốt 100% tập!' : ' — ĐÃ TẢI ĐẦY ĐỦ 100%!'}`;
+
+        const allBtn = document.getElementById('btnPlLoadAll');
+        if (allBtn) {
+          allBtn.textContent = sp.nextPageToken
+            ? `⚡ Tải Đầy Đủ 100% Tập (Còn ~${Math.max(1, tot - sp.episodes.length)} tập)`
+            : `✅ Đã Đủ 100% (${sp.episodes.length} Tập)`;
+        }
+        document.getElementById('plModalMoreWrap')?.classList.toggle('hidden', !sp.nextPageToken);
+
+        const fmt = document.getElementById('plModalFmtSel')?.value || 'all';
+        const sort = document.getElementById('plModalSortSel')?.value || 'index';
+        const q = (document.getElementById('plModalSearchInp')?.value || '').trim().toLowerCase();
+
+        const list = sp.episodes.filter(v => {
+          if (fmt === 'long' && v.isShort) return false;
+          if (fmt === 'shorts' && !v.isShort) return false;
+          if (fmt === 'undone' && (this.statuses[v.id] || 'none') !== 'none') return false;
+          if (q && !`${v.title} ${v.channelTitle}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (sort === 'views') list.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+        else if (sort === 'newest') list.sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+        else if (sort === 'score') list.sort((a, b) => (b.clipScore || 0) - (a.clipScore || 0));
+        else list.sort((a, b) => (a._plIndex || 0) - (b._plIndex || 0));
+
+        const grid = document.getElementById('plModalGrid');
+        grid.innerHTML = list.length
+          ? list.map(v => this.buildVideoCardHTML(v, { isChannel: false })).join('')
+          : '<div class="card-box" style="grid-column:1/-1; text-align:center; color:var(--muted);">Không có tập nào khớp bộ lọc hiện tại.</div>';
+      }
+
+      saveStandalonePlaylistToVault() {
+        const sp = this.standalonePl;
+        if (!sp) return;
+        const item = {
+          id: sp.id,
+          title: sp.title,
+          count: Math.max(sp.totalCount || 0, sp.episodes.length),
+          thumb: sp.thumb || sp.episodes[0]?.thumbUrl || '',
+          channelId: sp.channelId || '',
+          channelName: sp.channelTitle || '',
+          episodeIds: sp.episodes.map(v => v.id),
+          groupId: this.groups[0]?.id || '',
+          savedAt: Date.now()
+        };
+        const idx = this.vaultPlaylists.findIndex(x => x.id === sp.id);
+        if (idx >= 0) this.vaultPlaylists[idx] = item;
+        else this.vaultPlaylists.unshift(item);
+        this.persist();
+        this.scheduleCloudAutoSync();
+        this.toast(`⭐ Đã lưu trọn bộ "${sp.title}" (${item.count} tập) vào Kho Vault!`, 'ok');
+      }
+
+      async exportStandalonePlaylist() {
+        const sp = this.standalonePl;
+        if (!sp) return;
+        const online = await this.probeBridge(true);
+        if (online && !String(sp.id).startsWith('PL_demo')) {
+          try {
+            const urls = sp.episodes.length ? sp.episodes.map(v => `https://www.youtube.com/watch?v=${v.id}`) : [];
+            const res = await fetch(`${this.bridgeUrl}/api/download_playlist`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ playlistId: sp.id, title: sp.title, urls: sp.nextPageToken ? [] : urls })
+            });
+            const j = await res.json();
+            if (j.ok) {
+              return this.toast(`⚡ Đã giao Trạm PC tải trọn bộ Playlist "${sp.title}" vào thư mục playlists!`, 'ok');
+            }
+          } catch (e) {}
+        }
+        const ids = sp.episodes.map(x => x.id);
+        if (ids.length) {
+          this.openExportModalForIds(ids, `Playlist: ${sp.title}`);
+        } else {
+          this.copyText(`yt-dlp --yes-playlist -f "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/mp4" "https://www.youtube.com/playlist?list=${sp.id}"`);
+        }
       }
 
       /* ---------- SECRET GITHUB GIST CLOUD SYNC (PHONE ↔ PC IN 2 SECONDS) ---------- */
@@ -3675,6 +4121,8 @@
          SMART SEARCH BAR & AI 4-BRANCH QUERY EXPANDER
          ===================================================================== */
       async handleSearch(src) {
+        const fmtSel = document.getElementById(src === 'mob' ? 'mobSearchFmt' : 'deskSearchFmt')?.value;
+        if (fmtSel && fmtSel !== this.contentFormat) this.setContentFormat(fmtSel, false);
         const raw = document.getElementById(src === 'mob' ? 'mobSearchInput' : 'deskSearchInput').value.trim();
         if (!raw) return;
         this.closeMobSearch();
@@ -3682,6 +4130,10 @@
       }
 
       async aiMineFromSearch(src) {
+        if (src === 'mob' || src === 'desk') {
+          const fmtSel = document.getElementById(src === 'mob' ? 'mobSearchFmt' : 'deskSearchFmt')?.value;
+          if (fmtSel && fmtSel !== this.contentFormat) this.setContentFormat(fmtSel, false);
+        }
         const raw = src === 'active'
           ? this.activeSearchQuery
           : document.getElementById(src === 'mob' ? 'mobSearchInput' : 'deskSearchInput').value.trim();
@@ -3740,8 +4192,16 @@
       }
 
       async processSmartQuery(raw) {
+        // 1. Detect Playlist URL (playlist?list=PL... or watch?v=...&list=PL...) or bare Playlist ID (PL..., OLAK5uy_..., UUSH..., UULF...)
+        const plUrlM = raw.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+        const barePlM = raw.match(/^((?:PL|OLAK5uy_|UUSH|UULF|UU)[A-Za-z0-9_-]{10,})$/);
         const vidM = raw.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
-        if (vidM) return this.openVideoFromId(vidM[1]);
+
+        if (barePlM) return this.openStandalonePlaylist(barePlM[1]);
+        if (plUrlM && (!vidM || this.contentFormat === 'playlists' || raw.includes('/playlist'))) {
+          return this.openStandalonePlaylist(plUrlM[1]);
+        }
+        if (vidM) return this.openVideoFromId(vidM[1], plUrlM ? plUrlM[1] : '');
 
         const ucM = raw.match(/(?:youtube\.com\/channel\/|^)(UC[A-Za-z0-9_-]{22})\b/);
         if (ucM) return this.openChannelView(ucM[1]);
@@ -3753,13 +4213,14 @@
         this.activeSearchQuery = raw;
         this.aiExtraQueries = [];
         document.getElementById('activeSearchBar').classList.remove('hidden');
-        document.getElementById('activeSearchLabel').textContent = `🔍 Đang đào từ khóa: "${raw}"`;
+        const fmtTag = this.contentFormat === 'playlists' ? '📂 Playlist' : this.contentFormat === 'shorts' ? '📱 Shorts' : this.contentFormat === 'all' ? '🌐 Đầy đủ' : '🎬 Video Dài';
+        document.getElementById('activeSearchLabel').textContent = `🔍 Đang tìm (${fmtTag}): "${raw}"`;
         this.switchTab('feed');
         this.renderChipBar();
         return this.resetAndReloadFeed(false);
       }
 
-      async openVideoFromId(videoId) {
+      async openVideoFromId(videoId, linkedPlaylistId = '') {
         let v = this.videoMap.get(videoId);
         if (!v && this.ytKeys.length) {
           try {
@@ -3776,6 +4237,7 @@
             viewCount: 0, likeCount: 0, commentCount: 0, durationSec: 600, publishedAt: ''
           }));
         }
+        if (linkedPlaylistId) v._linkedPlaylistId = linkedPlaylistId;
         this.openWatchModal(v.id);
       }
 
@@ -3934,8 +4396,12 @@
           chSc.addEventListener('scroll', () => {
             if (this.isLoadingCh || !this.activeChannel) return;
             if (this.chTab === 'videos' && this.chVideoSort !== 'latest') return;
-            if (this.chTab !== 'videos' && this.chTab !== 'playlists') return;
-            const hasMore = this.chTab === 'videos' ? !!this.chUploadsToken : (this.chActivePl ? !!this.chPlEpToken : !!this.chPlaylistsToken);
+            if (this.chTab !== 'videos' && this.chTab !== 'shorts' && this.chTab !== 'playlists') return;
+            const hasMore = this.chTab === 'videos'
+              ? !!this.chUploadsToken
+              : this.chTab === 'shorts'
+                ? !!this.chShortsToken
+                : (this.chActivePl ? !!this.chPlEpToken : !!this.chPlaylistsToken);
             if (hasMore && chSc.scrollHeight - chSc.scrollTop - chSc.clientHeight < 900) this.loadMoreChannelItems();
           }, { passive: true });
         }
@@ -3975,8 +4441,8 @@
         this.feedItems = [];
         this.feedIdSet = new Set();
         this.feedBuffer = [];
-        // Start with cheap Wave 1 (1 quota/50 videos) on ALL & REALTIME unless user explicitly typed a search query
-        this.waveStage = ((this.activeChip === 'ALL' || this.activeChip === 'REALTIME') && !this.activeSearchQuery && !shuffle) ? 1 : 2;
+        // Start with cheap Wave 1 (1 quota/50 videos) on ALL & REALTIME unless user explicitly typed a search query or requested pure Shorts
+        this.waveStage = ((this.activeChip === 'ALL' || this.activeChip === 'REALTIME') && !this.activeSearchQuery && !shuffle && this.contentFormat !== 'shorts') ? 1 : 2;
         this.popularStep = 0;
         this.popularPageToken = '';
         this.popularPages = 0;
@@ -4087,7 +4553,7 @@
       }
 
       takeDiverseBatch(size = 16) {
-        this.feedBuffer.forEach(v => this.computePersonalScore(v));
+        this.feedBuffer.forEach(v => { if (!v.isPlaylistCard) this.computePersonalScore(v); });
         if (this.activeChip === 'REALTIME' || this.getTopTasteKeywords(2).length > 0) {
           this.feedBuffer.sort((a, b) => (b.personalScore || b.clipScore || 0) - (a.personalScore || a.clipScore || 0));
         } else {
@@ -4096,7 +4562,7 @@
         const uniqBufCh = new Set(this.feedBuffer.map(v => v.channelId || v.id)).size;
         const batch = [], chCounts = new Map(), rest = [];
         for (const v of this.feedBuffer) {
-          const chKey = v.isDemo ? v.id : (v.channelId || v.id);
+          const chKey = (v.isDemo || v.isPlaylistCard) ? v.id : (v.channelId || v.id);
           const used = chCounts.get(chKey) || 0;
           // Allow up to 2–4 videos from channels in Zero-Search or strongly-liked REALTIME channels so feed stays full even with few seed channels
           const maxPerCh = (this.zeroSearchActive || this.quotaSaverMode)
@@ -4108,6 +4574,11 @@
           } else {
             rest.push(v);
           }
+        }
+        // If a niche/creator search had few distinct channels, top up from rest so results never look sparse!
+        if (batch.length < Math.min(size, 10) && rest.length > 0) {
+          const need = Math.min(size, 10) - batch.length;
+          batch.push(...rest.splice(0, need));
         }
         this.feedBuffer = rest;
         return batch;
@@ -4149,7 +4620,14 @@
         try {
           if (needFetch) {
             if (!this.ytKeys.length && this.demoMode) {
-              this.feedBuffer.push(...this.makeDemoBatch(16));
+              if (this.contentFormat === 'playlists') {
+                this.feedBuffer.push(...this.makeDemoPlaylists(12));
+              } else if (this.contentFormat === 'all') {
+                if (!this.feedItems.length) this.feedBuffer.push(...this.makeDemoPlaylists(4));
+                this.feedBuffer.push(...this.makeDemoBatch(14, 0, 'all'));
+              } else {
+                this.feedBuffer.push(...this.makeDemoBatch(16, 0, this.contentFormat));
+              }
             } else {
               await this.fetchFeedWavesIntoBuffer(gen);
             }
@@ -4161,12 +4639,13 @@
             this.appendFeedCards(chunk);
             rendered = chunk.length;
             const m = MARKETS[this.country];
+            const fmtBadge = this.contentFormat === 'playlists' ? '📂 Playlist' : this.contentFormat === 'shorts' ? '📱 Shorts' : this.contentFormat === 'all' ? '🌐 Đầy đủ' : '🎬 Dài';
             const modeLbl = (this.demoMode && !this.ytKeys.length)
-              ? 'Demo Real-Time V12'
-              : (this.zeroSearchActive ? '🛡️ Luồng Zero-Search (1đ/50 video)' : (this.activeChip === 'REALTIME' ? '✨ Đề xuất Real-Time' : `Đợt Wave ${this.waveStage}`));
+              ? `Demo Real-Time V12 (${fmtBadge})`
+              : (this.zeroSearchActive ? `🛡️ Zero-Search (${fmtBadge})` : `${fmtBadge} • ${this.activeChip === 'REALTIME' ? '✨ Real-Time' : `Wave ${this.waveStage}`}`);
             const qDelta = this.ytKeys.length ? ` • Lượt này +${this.quota - q0}đ` : '';
-            document.getElementById('feedStatusText').textContent = `${m.flag} ${m.name} • ${modeLbl} • Chống lặp ${this.seenIds.size} video${qDelta}`;
-            document.getElementById('feedCountText').textContent = `${this.feedItems.length} video`;
+            document.getElementById('feedStatusText').textContent = `${m.flag} ${m.name} • ${modeLbl} • Chống lặp ${this.seenIds.size} mục${qDelta}`;
+            document.getElementById('feedCountText').textContent = `${this.feedItems.length} mục`;
           }
         } catch (err) {
           if (gen !== this.feedGen) return;
@@ -4239,10 +4718,97 @@
         }
       }
 
-      /* ---------- V11 ZERO-SEARCH WAVE ENGINE (1–2 QUOTA PER 50 VIDEOS!) ---------- */
+      /* ---------- V12.5 PLAYLIST SEARCH & ZERO-SEARCH PLAYLIST DISCOVERY ---------- */
+      async fetchPlaylistsIntoBuffer(gen, m, maxCount = 16) {
+        const queries = this.getActiveQueries();
+        const q = queries[this.queryIdx % Math.max(1, queries.length)] || 'documentary series';
+        const ptParam = this.queryPageToken ? `&pageToken=${encodeURIComponent(this.queryPageToken)}` : '';
+        const bufIds = new Set(this.feedBuffer.map(x => x.id));
+
+        if (!this.quotaSaverMode && this.hasSearchQuotaAvailable()) {
+          try {
+            const sData = await this.ytFetch(
+              `search?part=snippet&type=playlist&regionCode=${m.code}&relevanceLanguage=${m.lang}&maxResults=${Math.min(50, maxCount + 8)}&q=${encodeURIComponent(q)}${ptParam}`,
+              100
+            );
+            if (gen !== this.feedGen) return;
+            if (sData.nextPageToken && maxCount > 6) this.queryPageToken = sData.nextPageToken;
+            else { this.queryPageToken = ''; this.queryIdx++; }
+
+            const plIds = (sData.items || []).map(i => i.id?.playlistId).filter(Boolean).filter(id => !this.feedIdSet.has(id) && !bufIds.has(id));
+            if (plIds.length) {
+              const pData = await this.ytFetch(`playlists?part=snippet,contentDetails&id=${plIds.slice(0, 50).join(',')}`, 1);
+              if (gen !== this.feedGen) return;
+              (pData.items || []).slice(0, maxCount).forEach((p, idx) => {
+                const plObj = {
+                  id: p.id,
+                  isPlaylistCard: true,
+                  title: p.snippet?.title || 'Untitled Playlist',
+                  count: p.contentDetails?.itemCount || 0,
+                  channelId: p.snippet?.channelId || '',
+                  channelTitle: p.snippet?.channelTitle || 'YouTube Channel',
+                  thumb: p.snippet?.thumbnails?.high?.url || p.snippet?.thumbnails?.medium?.url || p.snippet?.thumbnails?.default?.url || '',
+                  clipScore: idx < 2 ? 102 : 95,
+                  personalScore: idx < 2 ? 118 : 96
+                };
+                this.plMap.set(plObj.id, plObj);
+                if (plObj.channelId) this.harvestChannelForZeroSearch({ id: plObj.channelId, name: plObj.channelTitle, subs: 0 }, m.code);
+                this.feedBuffer.push(plObj);
+              });
+              return;
+            }
+          } catch (sErr) {
+            if (!sErr.isSearchQuota) throw sErr;
+          }
+        }
+
+        // Zero-Search Playlist Fallback (1 quota per channel via playlists?channelId=...)
+        this.zeroSearchActive = true;
+        this.updateZeroSearchBanner();
+        if (!this._fetchedUuSet) this._fetchedUuSet = new Set();
+        let chQueue = this.getZeroSearchChannelQueue(m.code).filter(ch => !this._fetchedUuSet.has('PL_' + ch.id));
+        if (!chQueue.length) {
+          try {
+            const seedPop = await this.ytFetch(`videos?part=snippet&chart=mostPopular&regionCode=${m.code}&maxResults=25`, 1);
+            (seedPop.items || []).forEach(it => {
+              if (it.snippet?.channelId) this.harvestChannelForZeroSearch({ id: it.snippet.channelId, name: it.snippet.channelTitle || '', subs: 0 }, m.code);
+            });
+            chQueue = this.getZeroSearchChannelQueue(m.code).filter(ch => !this._fetchedUuSet.has('PL_' + ch.id));
+          } catch (e) {}
+        }
+        for (const ch of chQueue.slice(0, 4)) {
+          this._fetchedUuSet.add('PL_' + ch.id);
+          try {
+            const d = await this.ytFetch(`playlists?part=snippet,contentDetails&channelId=${encodeURIComponent(ch.id)}&maxResults=15`, 1);
+            if (gen !== this.feedGen) return;
+            (d.items || []).forEach(p => {
+              if (this.feedIdSet.has(p.id) || bufIds.has(p.id)) return;
+              const plObj = {
+                id: p.id,
+                isPlaylistCard: true,
+                title: p.snippet?.title || 'Untitled Playlist',
+                count: p.contentDetails?.itemCount || 0,
+                channelId: ch.id,
+                channelTitle: p.snippet?.channelTitle || ch.name || 'YouTube Channel',
+                thumb: p.snippet?.thumbnails?.high?.url || p.snippet?.thumbnails?.medium?.url || '',
+                clipScore: 84,
+                personalScore: 86
+              };
+              this.plMap.set(plObj.id, plObj);
+              this.feedBuffer.push(plObj);
+            });
+          } catch (e) {}
+        }
+      }
+
+      /* ---------- V12 ZERO-SEARCH WAVE ENGINE (SUPPORTS LONG, SHORTS VIA UUSH..., ALL & PLAYLISTS!) ---------- */
       async fetchZeroSearchWave(gen, m) {
         this.zeroSearchActive = true;
         this.updateZeroSearchBanner();
+        if (this.contentFormat === 'playlists') {
+          await this.fetchPlaylistsIntoBuffer(gen, m, 18);
+          return;
+        }
         if (!this._fetchedUuSet) this._fetchedUuSet = new Set();
         let loops = 0;
 
@@ -4251,20 +4817,25 @@
           loops++;
           let rawItems = [];
 
-          const chQueue = this.getZeroSearchChannelQueue(m.code).filter(ch => !this._fetchedUuSet.has(ch.uuId));
+          const wantShortsOnly = this.contentFormat === 'shorts';
+          const chQueue = this.getZeroSearchChannelQueue(m.code).filter(ch => {
+            const key = wantShortsOnly ? ('UUSH' + ch.id.slice(2)) : ch.uuId;
+            return !this._fetchedUuSet.has(key);
+          });
           const canSweepPop = this.popularStep <= CAT_IDS.length;
 
-          // Prioritize unpolled UU... uploads playlists first (1 quota each), then interleave with mostPopular categories to harvest new channels
-          const useChannelUU = chQueue.length > 0 && (!canSweepPop || loops % 2 === 1 || this.activeChip !== 'ALL');
+          // Prioritize unpolled UUSH... (Shorts) or UU... (All/Long) playlists first (1 quota each)
+          const useChannelUU = chQueue.length > 0 && (!canSweepPop || loops % 2 === 1 || this.activeChip !== 'ALL' || wantShortsOnly);
 
           if (useChannelUU) {
             const videoIds = [];
             const batchChannels = chQueue.slice(0, 3);
 
             for (const ch of batchChannels) {
-              this._fetchedUuSet.add(ch.uuId);
+              const targetPl = wantShortsOnly ? ('UUSH' + ch.id.slice(2)) : ch.uuId;
+              this._fetchedUuSet.add(targetPl);
               try {
-                const pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(ch.uuId)}&maxResults=25`, 1);
+                const pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(targetPl)}&maxResults=25`, 1);
                 if (gen !== this.feedGen) return;
                 (pl.items || []).forEach(it => {
                   const vid = it.contentDetails?.videoId;
@@ -4272,6 +4843,17 @@
                 });
               } catch (plErr) {
                 if (plErr.isTotalQuota || plErr.reason === 'keyInvalid') throw plErr;
+                // Fallback to UU... if channel has no UUSH... playlist
+                if (wantShortsOnly && !this._fetchedUuSet.has(ch.uuId)) {
+                  this._fetchedUuSet.add(ch.uuId);
+                  try {
+                    const pl2 = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(ch.uuId)}&maxResults=25`, 1);
+                    (pl2.items || []).forEach(it => {
+                      const vid = it.contentDetails?.videoId;
+                      if (vid && !this.feedIdSet.has(vid) && !this.seenIds.has(vid)) videoIds.push(vid);
+                    });
+                  } catch (e2) {}
+                }
               }
             }
             const uniq = [...new Set(videoIds)].slice(0, 50);
@@ -4330,6 +4912,17 @@
       async fetchFeedWavesIntoBuffer(gen) {
         const m = MARKETS[this.country];
 
+        // 0. Dedicated Playlist Search Mode
+        if (this.contentFormat === 'playlists') {
+          await this.fetchPlaylistsIntoBuffer(gen, m, 18);
+          return;
+        }
+        // In Full 'all' mode, also mix top matching Playlists on first batch!
+        if (this.contentFormat === 'all' && !this.feedItems.length && !this.feedBuffer.some(x => x.isPlaylistCard)) {
+          try { await this.fetchPlaylistsIntoBuffer(gen, m, 4); } catch (e) {}
+          if (gen !== this.feedGen) return;
+        }
+
         // 1. Immediate Zero-Search path when Quota Saver is ON or all keys exhausted Search Queries
         if (this.quotaSaverMode || !this.hasSearchQuotaAvailable()) {
           await this.fetchZeroSearchWave(gen, m);
@@ -4349,7 +4942,8 @@
             const favVids = [];
             for (const [cid] of favChs) {
               try {
-                const pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent('UU' + cid.slice(2))}&maxResults=12`, 1);
+                const targetPrePl = (this.contentFormat === 'shorts' ? 'UUSH' : 'UU') + cid.slice(2);
+                const pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(targetPrePl)}&maxResults=12`, 1);
                 (pl.items || []).forEach(it => {
                   const vid = it.contentDetails?.videoId;
                   if (vid && !this.feedIdSet.has(vid) && !this.seenIds.has(vid)) favVids.push(vid);
@@ -4434,9 +5028,11 @@
             fromSearch = true;
 
             let sData;
+            const durParam = this.contentFormat === 'shorts' ? '&videoDuration=short' : '';
+            const qSearch = (this.contentFormat === 'shorts' && !/#shorts\b/i.test(q)) ? `${q} #shorts` : q;
             try {
               sData = await this.ytFetch(
-                `search?part=snippet&type=video&order=${order}&regionCode=${m.code}&relevanceLanguage=${m.lang}&maxResults=50&q=${encodeURIComponent(q)}${this.queryDateParam}${ptParam}`,
+                `search?part=snippet&type=video${durParam}&order=${order}&regionCode=${m.code}&relevanceLanguage=${m.lang}&maxResults=50&q=${encodeURIComponent(qSearch)}${this.queryDateParam}${ptParam}`,
                 100
               );
             } catch (sErr) {
@@ -4508,7 +5104,8 @@
         return '';
       }
 
-      async hydrateAndFilter(rawList, market, skipFilter = false) {
+      async hydrateAndFilter(rawList, market, skipFilter = false, formatOverride = null) {
+        const fmt = formatOverride || (this.contentFormat === 'playlists' ? 'all' : (this.contentFormat || 'all'));
         const now = Date.now();
         const allChIds = [...new Set(rawList.map(v => v.snippet?.channelId).filter(Boolean))];
         // Quota Saver Optimization: Only call channels.list for channels not yet hydrated with stats in the last 4 hours!
@@ -4561,6 +5158,7 @@
             durationSec: this.parseIsoDur(v.contentDetails?.duration),
             caption: v.contentDetails?.caption === 'true',
             licensedContent: !!v.contentDetails?.licensedContent,
+            isShort: !!v._forceShort,
             matchedQuery: v._matchedQuery || v.matchedQuery || '',
             country: market.code
           }));
@@ -4569,15 +5167,21 @@
             if (mutedSet.has(item.channelId)) continue;
             if (this.hideMcn && item.mcnRisk?.level === 'danger') continue;
             if (sn.liveBroadcastContent === 'live' || sn.liveBroadcastContent === 'upcoming') continue;
-            if (this.looseFilter) {
-              if (item.durationSec > 0 && item.durationSec < 60) continue;
+
+            if (fmt === 'shorts') {
+              // Full Shorts Mode: Keep 100% of Shorts (1s–185s or #shorts), never drop short clips!
+              if (!item.isShort && item.durationSec > 185) continue;
+            } else if (fmt === 'all') {
+              // Full-Spectrum Mode: Keep BOTH Shorts (1s–185s) AND Long-Form (>185s) completely!
+              const hayAll = `${item.title} ${item.channelTitle}`.toLowerCase();
+              if (!this.looseFilter && adWords.some(w => w && hayAll.includes(w))) continue;
+            } else if (this.looseFilter) {
+              if (item.durationSec > 0 && item.durationSec < 15) continue;
             } else {
-              // V12 Strict Shorts Guard: Block YouTube 3-minute Shorts (<=185s) + #shorts tags
-              if (item.durationSec <= 185) continue;
+              // Long-Form Mode ('long'): Block YouTube 3-minute Shorts (<=185s) + #shorts tags
+              if (item.isShort || item.durationSec <= 185) continue;
               if (item.categoryId === '10') continue;
               const hay = `${item.title} ${item.channelTitle}`.toLowerCase();
-              const descHead = String(item.description || '').slice(0, 300).toLowerCase();
-              if (/(?:^|\s)#shorts?\b|youtube\.com\/shorts\//i.test(`${hay} ${descHead}`)) continue;
               if (adWords.some(w => w && hay.includes(w))) continue;
               if (item.viewCount > 50000 && ((item.likeCount + item.commentCount) / item.viewCount) < 0.0015) continue;
             }
@@ -4597,13 +5201,23 @@
         const safeSubs = Math.max(250, v.subscriberCount || 0);
         const outlierRatio = parseFloat(((v.viewCount || 0) / safeSubs).toFixed(1));
         const mcnRisk = this.analyzeCopyrightRisk(v);
+        const isShort = Boolean(
+          v.isShort ||
+          (v.durationSec > 0 && v.durationSec <= 185) ||
+          /(?:^|\s)#shorts?\b|youtube\.com\/shorts\//i.test(`${v.title || ''} ${String(v.description || '').slice(0, 250)}`)
+        );
 
         let sc = Math.min(38, eng * 4.8);
         if (commentRate >= 3) sc += 10;
         else if (commentRate >= 1.5) sc += 6;
         else if (commentRate >= 0.7) sc += 3;
-        if (v.durationSec >= 360 && v.durationSec <= 3600) sc += 24;
-        else if (v.durationSec > 185) sc += 14;
+        if (isShort) {
+          sc += (v.durationSec >= 12 && v.durationSec <= 95) ? 22 : 16;
+        } else if (v.durationSec >= 360 && v.durationSec <= 3600) {
+          sc += 24;
+        } else if (v.durationSec > 185) {
+          sc += 14;
+        }
         if (v.caption) sc += 9;
         if (hasChapters) sc += 8;
         if (days <= 30) sc += 10;
@@ -4614,6 +5228,7 @@
 
         return {
           ...v,
+          isShort,
           engRate: parseFloat(eng.toFixed(2)),
           commentRate: parseFloat(commentRate.toFixed(1)),
           viewsPerHour,
@@ -4625,13 +5240,13 @@
       }
 
       makeDemoThumbUrl(badge, headline, accent) {
-        const safeB = this.escHtml(badge).slice(0, 22);
-        const safeH = this.escHtml(headline).slice(0, 34);
+        const safeB = this.escHtml(String(badge || '').slice(0, 22));
+        const safeH = this.escHtml(String(headline || '').slice(0, 34));
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${accent}"/><stop offset="100%" stop-color="#111111"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="320" cy="146" r="40" fill="rgba(0,0,0,0.55)"/><polygon points="308,126 308,166 344,146" fill="#ffffff"/><text x="320" y="236" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="22" font-weight="bold">${safeH}</text><text x="320" y="268" text-anchor="middle" fill="#d0d0d0" font-family="Arial,sans-serif" font-size="14">DEMO PREVIEW • YOUTUBE REUP PRO V12</text><rect x="16" y="312" width="218" height="32" rx="8" fill="rgba(0,0,0,0.68)"/><text x="30" y="333" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="bold">${safeB}</text></svg>`;
         return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
       }
 
-      makeDemoBatch(count = 16, maxAgeHours = 0) {
+      makeDemoBatch(count = 16, maxAgeHours = 0, fmtMode = 'long') {
         this.demoBatchNo++;
         const smallDemoChs = [
           { id: 'UC_demo_out_1', name: 'Midwest Dash & Patrol Raw', handle: '@midwestdashraw', subs: 2850, accent: '#7c2d12' },
@@ -4662,17 +5277,20 @@
         for (let i = 0; i < count; i++) {
           const s = topicSpecific[(this.demoBatchNo * count + i) % topicSpecific.length];
           const num = (this.demoBatchNo - 1) * count + i + 1;
-          const id = `demo_${this.demoBatchNo}_${i}`;
+          const makeShort = fmtMode === 'shorts' || (fmtMode === 'all' && i % 3 === 1);
+          const id = `demo_${makeShort ? 'sh_' : ''}${this.demoBatchNo}_${i}`;
           const hoursAgo = maxAgeHours > 0 ? ((i * 5 + 2) % maxAgeHours) + 1 : (((num * 7) % 60) + 1) * 18;
+          const durVal = makeShort ? (18 + ((i * 11) % 41)) : s.dur;
+          const badgeVal = makeShort ? '📱 SHORTS VIRAL' : s.badge;
           this.registerChannel(s.ch);
-          const isSampleMcn = (i === 7);
+          const isSampleMcn = (i === 7 && !makeShort);
           const v = this.registerVideo(this.computePersonalScore(this.scoreVideo({
             id,
-            title: `${this.activeSearchQuery ? `[${this.activeSearchQuery}] ` : ''}${s.t} (#${num})`,
+            title: `${this.activeSearchQuery ? `[${this.activeSearchQuery}] ` : ''}${s.t}${makeShort ? ' #shorts' : ''} (#${num})`,
             description: isSampleMcn
               ? '00:00 Intro\n02:15 Incident\nExclusively managed by ViralHog. For licensing or usage, contact licensing@viralhog.com.'
               : '00:00 Intro & Setup\n01:25 First Escalation\n04:10 Shocking Twist\n07:45 Final Outcome\n\nDemo description with chapter markers for testing Watch Modal & Cut 9:16.',
-            thumbUrl: this.makeDemoThumbUrl(s.badge, s.t, s.ch.accent),
+            thumbUrl: this.makeDemoThumbUrl(badgeVal, s.t, s.ch.accent),
             channelId: s.ch.id,
             channelTitle: s.ch.name,
             channelAvatar: '',
@@ -4681,7 +5299,8 @@
             likeCount: Math.round((maxAgeHours > 0 ? (48000 + i * 21000) : (s.views + num * 8400)) * 0.055),
             commentCount: Math.round((maxAgeHours > 0 ? (48000 + i * 21000) : (s.views + num * 8400)) * 0.008),
             publishedAt: new Date(Date.now() - hoursAgo * 3600000).toISOString(),
-            durationSec: s.dur,
+            durationSec: durVal,
+            isShort: makeShort,
             caption: true,
             licensedContent: s.lic,
             topicId: s.topic,
@@ -4700,10 +5319,12 @@
         videos.forEach(v => {
           if (this.feedIdSet.has(v.id)) return;
           this.feedIdSet.add(v.id);
-          if (!v.isDemo) this.seenIds.add(v.id);
+          if (!v.isDemo && !v.isPlaylistCard) this.seenIds.add(v.id);
           this.feedItems.push(v);
           const d = document.createElement('div');
-          d.innerHTML = this.buildVideoCardHTML(v, { isVault: false, isChannel: false });
+          d.innerHTML = v.isPlaylistCard
+            ? this.buildFeedPlaylistCardHTML(v)
+            : this.buildVideoCardHTML(v, { isVault: false, isChannel: false });
           frag.appendChild(d.firstElementChild);
         });
         grid.appendChild(frag);
@@ -4743,6 +5364,7 @@
               <div class="badge-tl">
                 ${showCheck ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); ${isVault ? `app.toggleBulk('${this.escJs(v.id)}', this.checked)` : `app.toggleChBulk('${this.escJs(v.id)}', this.checked)`}" style="width:17px;height:17px;cursor:pointer;accent-color:var(--blue);">` : ''}
                 <span class="score-pill ${scCls}">⚡ ${v.clipScore}</span>
+                ${v.isShort ? `<span class="shorts-pill" title="YouTube Shorts">📱 SHORTS</span>` : ''}
                 ${v.trueOutlierRatio ? `<span class="true-out-pill" title="True Outlier: Nổ gấp ${v.trueOutlierRatio} lần Median View 12 bài gần nhất của kênh (${this.fmtNum(v.chMedianViews || 0)})">🎯 ${v.trueOutlierRatio}x TB</span>` : ''}
                 ${isMicroGem ? `<span class="gem-pill" title="Micro-Gem: Kênh dưới 10K Sub nhưng video nổ trên 50K View!">💎 MICRO-GEM</span>` : ''}
                 ${showOutlier && (v.outlierRatio || 0) >= 1.5 ? `<span class="out-pill" title="Video nổ gấp ${v.outlierRatio} lần số Sub kênh">💥 ${v.outlierRatio}x Sub</span>` : ''}
@@ -4856,6 +5478,8 @@
         this.chUploadsToken = '';
         this.chPopular = [];
         this.chPopularToken = '';
+        this.chShorts = [];
+        this.chShortsToken = '';
         this.chPlaylists = [];
         this.chPlaylistsToken = '';
         this.chActivePl = null;
@@ -4889,16 +5513,21 @@
           } : Object.values(DEMO_CHANNELS)[0]);
           this.activeChannel = { ...dc, avatar: cachedDemo?.avatar || '', banner: '', uploadsId: 'UU_demo' };
           this.registerChannel(this.activeChannel);
-          this.chUploads = this.makeDemoBatch(10).map((v, idx) => {
+          this.chUploads = this.makeDemoBatch(10, 0, 'long').map((v, idx) => {
             const copy = { ...v, id: `demo_ch_${dc.id}_${idx}`, channelId: dc.id, channelTitle: dc.name, subscriberCount: dc.subs };
             return this.registerVideo(copy);
           });
-          this.chPopular = [...this.chUploads].sort((a, b) => b.viewCount - a.viewCount);
+          this.chShorts = this.makeDemoBatch(8, 0, 'shorts').map((v, idx) => {
+            const copy = { ...v, id: `demo_ch_sh_${dc.id}_${idx}`, channelId: dc.id, channelTitle: dc.name, subscriberCount: dc.subs, isShort: true };
+            return this.registerVideo(copy);
+          });
+          this.chPopular = [...this.chUploads, ...this.chShorts].sort((a, b) => b.viewCount - a.viewCount);
           this.chPlaylists = [
             { id: 'PL_demo_1', title: '🔥 Best Viral Encounters (Full Series)', count: 24, thumb: this.makeDemoThumbUrl('📂 PLAYLIST • 24', 'Best Viral Encounters', dc.accent) },
-            { id: 'PL_demo_2', title: '⭐ Top Instant Karma Moments', count: 18, thumb: this.makeDemoThumbUrl('📂 PLAYLIST • 18', 'Top Instant Karma', '#047857') },
+            { id: 'PL_demo_2', title: '⭐ Top Instant Karma Moments (#Shorts + Long)', count: 18, thumb: this.makeDemoThumbUrl('📂 PLAYLIST • 18', 'Top Instant Karma', '#047857') },
             { id: 'PL_demo_3', title: '🎬 Unedited Full Breakdowns', count: 31, thumb: this.makeDemoThumbUrl('📂 PLAYLIST • 31', 'Full Breakdowns', '#b45309') }
           ];
+          this.updateChannelTabCounts();
           this.renderChannelHeader();
           this.switchChannelTab('home');
           return;
@@ -4910,7 +5539,7 @@
           return;
         }
 
-        document.getElementById('chTabBody').innerHTML = '<div style="padding:32px; text-align:center; color:var(--muted);">⏳ Đang tải dữ liệu kênh chuẩn YouTube...</div>';
+        document.getElementById('chTabBody').innerHTML = '<div style="padding:32px; text-align:center; color:var(--muted);">⏳ Đang tải dữ liệu kênh chuẩn YouTube (Video + Shorts + Playlist)...</div>';
         try {
           const d = await this.ytFetch(`channels?part=snippet,statistics,contentDetails,brandingSettings&id=${encodeURIComponent(channelId)}`, 1);
           if (reqId !== this._chReqSeq) return;
@@ -4936,9 +5565,11 @@
           this.renderChannelHeader();
           await Promise.all([
             this.activeChannel.uploadsId ? this.fetchChannelUploads() : Promise.resolve(),
+            this.fetchChannelShorts(),
             this.fetchChannelPlaylists()
           ]);
           if (reqId !== this._chReqSeq) return;
+          this.updateChannelTabCounts();
           this.switchChannelTab('home');
         } catch (err) {
           if (reqId !== this._chReqSeq) return;
@@ -5098,16 +5729,118 @@
         } catch (e) {}
       }
 
+      updateChannelTabCounts() {
+        const longCnt = this.chUploads.filter(v => !v.isShort).length || this.chUploads.length;
+        const shCnt = this.chShorts.length || this.chUploads.filter(v => v.isShort).length;
+        const plCnt = this.chPlaylists.length;
+        const elL = document.getElementById('chCntLong');
+        const elS = document.getElementById('chCntShorts');
+        const elP = document.getElementById('chCntPls');
+        if (elL) elL.textContent = String(longCnt) + (this.chUploadsToken ? '+' : '');
+        if (elS) elS.textContent = String(shCnt) + (this.chShortsToken ? '+' : '');
+        if (elP) elP.textContent = String(plCnt) + (this.chPlaylistsToken ? '+' : '');
+      }
+
+      async fetchChannelShorts() {
+        if (!this.activeChannel?.id || !this.ytKeys.length || !this.activeChannel.id.startsWith('UC')) return;
+        const uushId = 'UUSH' + this.activeChannel.id.slice(2);
+        const pt = this.chShortsToken ? `&pageToken=${encodeURIComponent(this.chShortsToken)}` : '';
+        try {
+          const d = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uushId)}&maxResults=50${pt}`, 1);
+          this.chShortsToken = d.nextPageToken || '';
+          const ids = (d.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+          if (ids.length) {
+            const vData = await this.ytFetch(`videos?part=snippet,contentDetails,statistics&id=${ids.join(',')}`, 1);
+            const rawShortItems = (vData.items || []).map(it => ({ ...it, _forceShort: true }));
+            const items = await this.hydrateAndFilter(rawShortItems, MARKETS[this.country], true);
+            const existing = new Set(this.chShorts.map(x => x.id));
+            items.forEach(it => {
+              it.isShort = true;
+              it.channelAvatar = this.activeChannel.avatar || it.channelAvatar;
+              it.subscriberCount = this.activeChannel.subs || it.subscriberCount;
+              this.registerVideo(it);
+              if (!existing.has(it.id)) this.chShorts.push(it);
+            });
+          }
+        } catch (e) {
+          // If channel has zero Shorts or UUSH returns 404, extract any short-duration uploads from chUploads
+          this.chShortsToken = '';
+          const existing = new Set(this.chShorts.map(x => x.id));
+          this.chUploads.filter(v => v.isShort).forEach(v => {
+            if (!existing.has(v.id)) this.chShorts.push(v);
+          });
+        }
+        this.updateChannelTabCounts();
+      }
+
+      async fetchAllChannelItems() {
+        if (!this.activeChannel || !this.ytKeys.length || this.activeChannel.id.startsWith('UC_demo')) {
+          return this.toast('✅ Đã hiển thị đầy đủ dữ liệu kênh hiện tại!', 'ok');
+        }
+        const btn = document.getElementById('btnChFetchAll');
+        if (btn) btn.disabled = true;
+        let pages = 0;
+        try {
+          if (this.chTab === 'shorts') {
+            while (this.chShortsToken && pages < 35) {
+              pages++;
+              if (btn) btn.textContent = `⏳ Đang lấy đủ Shorts (${this.chShorts.length})...`;
+              await this.fetchChannelShorts();
+            }
+            this.toast(`🎉 Đã tải ĐẦY ĐỦ ${this.chShorts.length} video Shorts của kênh!`, 'ok');
+          } else if (this.chTab === 'playlists') {
+            while (this.chPlaylistsToken && pages < 20) {
+              pages++;
+              await this.fetchChannelPlaylists();
+            }
+            this.toast(`🎉 Đã tải ĐẦY ĐỦ ${this.chPlaylists.length} Playlist của kênh!`, 'ok');
+          } else {
+            while (this.chUploadsToken && pages < 35) {
+              pages++;
+              if (btn) btn.textContent = `⏳ Đang lấy đủ Video (${this.chUploads.length})...`;
+              await this.fetchChannelUploads();
+            }
+            this.toast(`🎉 Đã tải ĐẦY ĐỦ ${this.chUploads.length} video của kênh!`, 'ok');
+          }
+          this.updateChannelTabCounts();
+          this.renderChannelTab();
+        } catch (err) {
+          this.toast(`Lỗi tải trọn bộ kênh: ${err.message}`, 'err');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '⚡ Lấy Đầy Đủ Hết Kênh'; }
+        }
+      }
+
+      async loadAllChannelPlaylistEpisodes() {
+        if (!this.chActivePl) return;
+        let pages = 0;
+        try {
+          while (this.chPlEpToken && pages < 35) {
+            pages++;
+            await this.fetchPlaylistEpisodes();
+          }
+          this.renderChannelTab();
+          this.toast(`🎉 Đã tải ĐẦY ĐỦ 100% (${this.chPlEpisodes.length} tập) của Playlist!`, 'ok');
+        } catch (err) {
+          this.toast(`Lỗi tải hết tập: ${err.message}`, 'err');
+        }
+      }
+
       async switchChannelTab(tab) {
         this.chTab = tab;
         this.chActivePl = null;
         document.querySelectorAll('.ch-tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(`chTab-${tab}`)?.classList.add('active');
-        document.getElementById('chVideoTools').classList.toggle('hidden', tab !== 'videos');
+        document.getElementById('chVideoTools').classList.toggle('hidden', tab !== 'videos' && tab !== 'shorts');
+        if (tab === 'shorts' && !this.chShorts.length && this.ytKeys.length && !this.activeChannel?.id.startsWith('UC_demo')) {
+          document.getElementById('chTabBody').innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);">⏳ Đang tải toàn bộ Shorts của kênh (UUSH... 1đ/50)...</div>';
+          await this.fetchChannelShorts();
+        }
         if (tab === 'playlists' && !this.chPlaylists.length && this.ytKeys.length && !this.activeChannel?.id.startsWith('UC_demo')) {
           document.getElementById('chTabBody').innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);">⏳ Đang tải danh sách phát...</div>';
           await this.fetchChannelPlaylists();
         }
+        this.updateChannelTabCounts();
         this.renderChannelTab();
       }
 
@@ -5130,8 +5863,11 @@
         if (!this.activeChannel) return;
 
         if (this.chTab === 'home') {
-          const spotlight = this.chUploads[0];
-          const latestRow = this.chUploads.slice(0, 8);
+          const longList = this.chUploads.filter(v => !v.isShort);
+          const baseHomeVids = longList.length ? longList : this.chUploads;
+          const spotlight = baseHomeVids[0] || this.chShorts[0];
+          const latestRow = baseHomeVids.slice(0, 8);
+          const shortsRow = (this.chShorts.length ? this.chShorts : this.chUploads.filter(v => v.isShort)).slice(0, 8);
           const plRow = this.chPlaylists.slice(0, 4);
           let html = '';
           if (spotlight) {
@@ -5157,11 +5893,20 @@
           }
           html += `
             <div class="between" style="margin:14px 0 8px;">
-              <strong style="font-size:15px;">🎬 Video tải lên mới nhất</strong>
-              <button class="btn btn-sm btn-dark" onclick="app.switchChannelTab('videos')">Xem tất cả →</button>
+              <strong style="font-size:15px;">🎬 Video Dài mới nhất</strong>
+              <button class="btn btn-sm btn-dark" onclick="app.switchChannelTab('videos')">Xem tất cả Video →</button>
             </div>
-            <div class="yt-grid" style="padding:0;">${latestRow.length ? latestRow.map(v => this.buildVideoCardHTML(v, { isChannel: true })).join('') : '<div style="color:var(--muted);padding:16px;">Chưa có video nào được tải.</div>'}</div>
+            <div class="yt-grid" style="padding:0;">${latestRow.length ? latestRow.map(v => this.buildVideoCardHTML(v, { isChannel: true })).join('') : '<div style="color:var(--muted);padding:16px;">Chưa có video dài nào.</div>'}</div>
           `;
+          if (shortsRow.length) {
+            html += `
+              <div class="between" style="margin:20px 0 8px;">
+                <strong style="font-size:15px; color:#ff4d6d;">📱 Video Shorts mới nhất</strong>
+                <button class="btn btn-sm btn-dark" onclick="app.switchChannelTab('shorts')">Xem đầy đủ Shorts (${this.chShorts.length || shortsRow.length}) →</button>
+              </div>
+              <div class="yt-grid" style="padding:0;">${shortsRow.map(v => this.buildVideoCardHTML(v, { isChannel: true })).join('')}</div>
+            `;
+          }
           if (plRow.length) {
             html += `
               <div class="between" style="margin:20px 0 8px;">
@@ -5175,13 +5920,24 @@
           return;
         }
 
-        if (this.chTab === 'videos') {
-          const base = this.chVideoSort === 'popular' ? this.chPopular : this.chUploads;
+        if (this.chTab === 'videos' || this.chTab === 'shorts') {
+          const isShortsTab = this.chTab === 'shorts';
+          const rawPool = isShortsTab
+            ? (this.chShorts.length ? this.chShorts : this.chUploads.filter(v => v.isShort))
+            : (this.chVideoSort === 'popular' ? this.chPopular : this.chUploads);
+          const base = (isShortsTab && this.chVideoSort === 'popular')
+            ? [...rawPool].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0))
+            : rawPool;
           const flt = document.getElementById('chFilterSel').value;
           const ord = document.getElementById('chLocalOrderSel').value;
           const kw = document.getElementById('chSearchInput').value.trim().toLowerCase();
           const list = base.filter(v => {
+            if (!isShortsTab && flt === 'all' && this.chShorts.length && v.isShort) {
+              // Keep Videos tab clean of Shorts when dedicated Shorts tab has items, unless user explicitly filters 'shorts'
+              return false;
+            }
             if (flt === 'gt4' && v.durationSec < 240) return false;
+            if (flt === 'shorts' && !v.isShort) return false;
             if (flt === 'undone' && (this.statuses[v.id] || 'none') !== 'none') return false;
             if (kw && !v.title.toLowerCase().includes(kw)) return false;
             return true;
@@ -5193,12 +5949,14 @@
 
           body.innerHTML = list.length
             ? `<div class="yt-grid" style="padding:0;">${list.map(v => this.buildVideoCardHTML(v, { isChannel: true })).join('')}</div>`
-            : '<div class="card-box" style="text-align:center;color:var(--muted);">Không có video phù hợp bộ lọc hiện tại.</div>';
+            : `<div class="card-box" style="text-align:center;color:var(--muted);">${isShortsTab ? 'Kênh này chưa có video Shorts công khai hoặc không khớp bộ lọc.' : 'Không có video phù hợp bộ lọc hiện tại.'}</div>`;
 
-          const hasMore = this.chVideoSort === 'popular' ? !!this.chPopularToken : !!this.chUploadsToken;
+          const hasMore = isShortsTab
+            ? !!this.chShortsToken
+            : (this.chVideoSort === 'popular' ? !!this.chPopularToken : !!this.chUploadsToken);
           if (hasMore) {
             moreWrap.classList.remove('hidden');
-            document.getElementById('btnChLoadMore').textContent = '⬇️ Tải thêm 50 video tiếp theo';
+            document.getElementById('btnChLoadMore').textContent = isShortsTab ? '⬇️ Tải thêm 50 Shorts tiếp theo' : '⬇️ Tải thêm 50 video tiếp theo';
           }
           return;
         }
@@ -5217,6 +5975,8 @@
                     <div style="font-size:12px;color:var(--green);margin-top:2px;">Tiến độ khai thác: ${doneCount}/${this.chPlEpisodes.length} tập đã xử lý (Tổng ${p.count} tập)</div>
                   </div>
                   <div class="row">
+                    ${this.chPlEpToken ? `<button class="btn btn-sm btn-amber" onclick="app.loadAllChannelPlaylistEpisodes()">⚡ Tải Đầy Đủ 100% Tập</button>` : ''}
+                    <button class="btn btn-sm btn-cyan" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">🔍 Mở Trình Lọc Rộng</button>
                     <button class="btn btn-sm btn-blue" onclick="app.markAllPlaylistDownloaded()">✅ Đánh dấu Đã tải hết</button>
                     <button class="btn btn-sm btn-amber" onclick="app.savePlaylistToVault()">⭐ Lưu Playlist</button>
                     <button class="btn btn-sm btn-green" onclick="app.openExportModalForIds(${JSON.stringify(epIds).replace(/"/g, '&quot;')}, 'Playlist: ${this.escJs(p.title)}')">⬇️ Xuất yt-dlp cả Playlist</button>
@@ -5303,7 +6063,7 @@
         document.getElementById('chVideoTools').classList.add('hidden');
 
         if (plId.startsWith('PL_demo') || (!this.ytKeys.length && this.demoMode)) {
-          this.chPlEpisodes = this.chUploads.slice(0, 6);
+          this.chPlEpisodes = [...this.chUploads.slice(0, 5), ...(this.chShorts || []).slice(0, 4)];
           this.renderChannelTab();
           return;
         }
@@ -5346,10 +6106,13 @@
           if (this.chTab === 'videos') {
             if (this.chVideoSort === 'popular') await this.fetchChannelPopular();
             else await this.fetchChannelUploads();
+          } else if (this.chTab === 'shorts') {
+            await this.fetchChannelShorts();
           } else if (this.chTab === 'playlists') {
             if (this.chActivePl) await this.fetchPlaylistEpisodes();
             else await this.fetchChannelPlaylists();
           }
+          this.updateChannelTabCounts();
           this.renderChannelTab();
         } catch (err) {
           this.toast(`Lỗi tải thêm: ${err.message}`, 'err');
@@ -5533,6 +6296,7 @@
             </div>
             <div class="row" style="margin-bottom:12px;">
               <button class="btn btn-red" onclick="app.playWatchIframe(0)">▶ Phát Video Ngay (No-Cookie)</button>
+              ${v._linkedPlaylistId ? `<button class="btn btn-amber" onclick="app.closeWatchModal(); app.openStandalonePlaylist('${this.escJs(v._linkedPlaylistId)}')">📂 Mở Trọn Bộ Playlist Đi Kèm</button>` : ''}
               <a href="${this.escAttr(ytUrl)}" target="_blank" class="btn btn-dark">↗ Mở YouTube</a>
               <a href="https://piped.video/watch?v=${this.escAttr(v.id)}" target="_blank" class="btn btn-dark" style="color:var(--cyan);">🛡️ Piped (Không QC)</a>
               <button class="btn btn-dark" onclick="app.copySingleYtDlp('${this.escJs(v.id)}')">⬇️ Copy yt-dlp</button>
@@ -5841,7 +6605,7 @@
 
         try {
           if (!this.ytKeys.length) {
-            this.radarItems = this.makeDemoBatch(12, 60);
+            this.radarItems = this.makeDemoBatch(12, 60, 'all');
             this.radarQuotaUsed = 0;
           } else {
             const videoIds = [];
@@ -5863,7 +6627,7 @@
               const vd = await this.ytFetch(`videos?part=snippet,contentDetails,statistics&id=${uniqIds.slice(i, i + 50).join(',')}`, 1);
               rawVids.push(...(vd.items || []));
             }
-            this.radarItems = await this.hydrateAndFilter(rawVids, MARKETS[this.country], false);
+            this.radarItems = await this.hydrateAndFilter(rawVids, MARKETS[this.country], false, 'all');
             this.radarQuotaUsed = this.quota - q0;
           }
 
@@ -6277,13 +7041,14 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
           : rawSamples;
 
         return filteredSamples.map((s, idx) => {
+          const isShortDemo = idx === 8 || idx === 9;
           const id = `demo_out_${this.outlierTopic}_${idx}`;
           const mq = qList[idx % qList.length];
           const v = this.computePersonalScore(this.scoreVideo({
             id,
-            title: `${prefix}${s.t}`,
+            title: `${prefix}${s.t}${isShortDemo ? ' #shorts' : ''}`,
             description: '00:00 Hook Situation\n01:18 Unexpected Turn\n03:45 Peak Confrontation\n06:30 Final Resolution\n\nDemo Small-Channel Outlier Video — View ÷ Sub ratio > 30x.',
-            thumbUrl: this.makeDemoThumbUrl(s.badge, s.t, s.ch.accent),
+            thumbUrl: this.makeDemoThumbUrl(isShortDemo ? '📱 SHORTS OUTLIER' : s.badge, s.t, s.ch.accent),
             channelId: s.ch.id,
             channelTitle: s.ch.name,
             channelAvatar: '',
@@ -6292,7 +7057,8 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
             likeCount: Math.round(s.views * 0.048),
             commentCount: Math.round(s.views * 0.0052),
             publishedAt: new Date(Date.now() - s.hrs * 3600000).toISOString(),
-            durationSec: s.dur,
+            durationSec: isShortDemo ? (28 + idx * 3) : s.dur,
+            isShort: isShortDemo,
             caption: true,
             licensedContent: s.lic,
             matchedQuery: mq,
@@ -6354,13 +7120,25 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
         // 1-Quota/50-Video Outlier Sweep when all Search Queries per day are exhausted!
         const rawVideos = [];
         const idToSource = new Map();
+        const shortSet = new Set();
+        const outFmt = document.getElementById('outFormatSel')?.value || 'all';
         const chQueue = this.getZeroSearchChannelQueue(m.code).slice(0, 6);
 
         for (const ch of chQueue) {
           try {
-            const pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(ch.uuId)}&maxResults=15`, 1);
-            const vids = (pl.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
-            vids.forEach(id => { if (!idToSource.has(id)) idToSource.set(id, `UU:${ch.name || ch.id}`); });
+            const wantShortsPl = outFmt === 'shorts' && ch.id.startsWith('UC');
+            const targetPl = wantShortsPl ? ('UUSH' + ch.id.slice(2)) : ch.uuId;
+            let pl = null;
+            try {
+              pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(targetPl)}&maxResults=15`, 1);
+            } catch (e0) {
+              if (wantShortsPl) pl = await this.ytFetch(`playlistItems?part=contentDetails&playlistId=${encodeURIComponent(ch.uuId)}&maxResults=15`, 1);
+            }
+            const vids = (pl?.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+            vids.forEach(id => {
+              if (!idToSource.has(id)) idToSource.set(id, `${wantShortsPl ? 'UUSH' : 'UU'}:${ch.name || ch.id}`);
+              if (wantShortsPl) shortSet.add(id);
+            });
           } catch (e) {}
         }
 
@@ -6368,7 +7146,11 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
         for (let i = 0; i < allUuIds.length; i += 50) {
           try {
             const vd = await this.ytFetch(`videos?part=snippet,contentDetails,statistics&id=${allUuIds.slice(i, i + 50).join(',')}`, 1);
-            (vd.items || []).forEach(it => rawVideos.push({ ...it, _matchedQuery: idToSource.get(it.id) || 'Zero-Search UU' }));
+            (vd.items || []).forEach(it => rawVideos.push({
+              ...it,
+              _forceShort: shortSet.has(it.id),
+              _matchedQuery: idToSource.get(it.id) || 'Zero-Search UU'
+            }));
           } catch (e) {}
         }
 
@@ -6380,7 +7162,7 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
           } catch (e) {}
         }
 
-        return this.hydrateAndFilter(rawVideos, m, false);
+        return this.hydrateAndFilter(rawVideos, m, false, 'all');
       }
 
       async runSuperOutlierScan(useAi = false, silent = false, overrideQueries = null) {
@@ -6432,12 +7214,15 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
           const idToQuery = new Map();
           let hitSearchCapMidway = false;
 
+          const outFmt = document.getElementById('outFormatSel')?.value || 'all';
+          const durParam = outFmt === 'shorts' ? '&videoDuration=short' : '';
           for (let i = 0; i < queries.length; i++) {
             const q = queries[i];
+            const qFinal = (outFmt === 'shorts' && !/#shorts\b/i.test(q)) ? `${q} #shorts` : q;
             const order = (i % 2 === 0) ? 'viewCount' : 'relevance';
             try {
               const sData = await this.ytFetch(
-                `search?part=id,snippet&type=video&order=${order}&regionCode=${m.code}&relevanceLanguage=${m.lang}&maxResults=50&q=${encodeURIComponent(q)}${pubAfter}`,
+                `search?part=id,snippet&type=video${durParam}&order=${order}&regionCode=${m.code}&relevanceLanguage=${m.lang}&maxResults=50&q=${encodeURIComponent(qFinal)}${pubAfter}`,
                 100
               );
               (sData.items || []).forEach(it => {
@@ -6470,7 +7255,7 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
             (vData.items || []).forEach(it => rawVideos.push({ ...it, _matchedQuery: idToQuery.get(it.id) || queries[0] || '' }));
           }
 
-          this.outlierPool = await this.hydrateAndFilter(rawVideos, m, false);
+          this.outlierPool = await this.hydrateAndFilter(rawVideos, m, false, 'all');
           this.outlierPool.forEach(v => this.harvestChannelForZeroSearch({ id: v.channelId, name: v.channelTitle, subs: v.subscriberCount }, m.code));
           if (hint) hint.textContent = `Đã quét ${allIds.length} video từ ${queries.length} key → ${this.outlierPool.length} video sạch • Bấm dòng Matrix để lọc key`;
           this.renderOutlierResults();
@@ -6627,6 +7412,7 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
       }
 
       getFilteredOutlierList() {
+        const outFmt = document.getElementById('outFormatSel')?.value || 'long';
         const maxSubs = parseInt(document.getElementById('outMaxSubs')?.value || '50000', 10);
         const minViews = parseInt(document.getElementById('outMinViews')?.value || '25000', 10);
         const minRatio = parseFloat(document.getElementById('outMinRatio')?.value || '3');
@@ -6634,6 +7420,8 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
         const now = Date.now();
 
         const list = this.outlierPool.filter(v => {
+          if (outFmt === 'long' && v.isShort) return false;
+          if (outFmt === 'shorts' && !v.isShort) return false;
           if (this.hideMcn && v.mcnRisk?.level === 'danger') return false;
           if (this.outlierQueryFilter && v.matchedQuery !== this.outlierQueryFilter) return false;
           const subs = v.subscriberCount || 0;
@@ -7105,7 +7893,7 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
         this.minerQueryFilter = '';
         if (!this.ytKeys.length) {
           const demoKws = keywords.length ? keywords : ['bodycam raw', 'courtroom twist'];
-          this.keyResults = this.makeDemoBatch(12).map((v, i) => ({ ...v, matchedQuery: demoKws[i % demoKws.length] }));
+          this.keyResults = this.makeDemoBatch(12, 0, 'all').map((v, i) => ({ ...v, matchedQuery: demoKws[i % demoKws.length] }));
           this.renderKeyResults();
           this.toast('Đang chạy Demo — đã tạo 12 kết quả mẫu kèm Ma trận Cơ hội Key!', 'info');
           return;
@@ -7138,7 +7926,7 @@ Return ONLY a valid JSON array of strings: ["q1","q2",...]`;
             const vData = await this.ytFetch(`videos?part=snippet,contentDetails,statistics&id=${ids.slice(i, i + 50).join(',')}`, 1);
             (vData.items || []).forEach(it => raw.push({ ...it, _matchedQuery: idToKw.get(it.id) || keywords[0] || '' }));
           }
-          this.keyResults = await this.hydrateAndFilter(raw, m, false);
+          this.keyResults = await this.hydrateAndFilter(raw, m, false, 'all');
           this.renderKeyResults();
           this.toast(`Quét xong ${keywords.length} key → thu được ${this.keyResults.length} video ngon!`, 'ok');
         } catch (err) {
@@ -8866,6 +9654,7 @@ Return ONLY valid JSON:
                     <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${this.escHtml(p.channelName || '')} • ${p.count || (p.episodeIds?.length || 0)} tập</div>
                     <div style="font-size:11px;color:var(--green);margin-bottom:10px;">Tiến độ: ${done}/${p.count || (p.episodeIds?.length || 0)} tập đã xử lý</div>
                     <div class="row">
+                      <button class="btn btn-sm btn-amber" onclick="app.openStandalonePlaylist('${this.escJs(p.id)}')">📂 Mở Đầy Đủ 100% Tập</button>
                       <button class="btn btn-sm btn-green" onclick="app.exportVaultPlaylist('${this.escJs(p.id)}')">⚡ Xuất yt-dlp</button>
                       <button class="btn btn-sm btn-dark" onclick="app.vaultPlaylists=app.vaultPlaylists.filter(x=>x.id!=='${this.escJs(p.id)}'); app.persist(); app.renderVault();">🗑️</button>
                     </div>
